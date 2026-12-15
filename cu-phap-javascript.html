@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cú pháp JavaScript</title>
+<meta name="claude:search" content="Trang giải thích cú pháp JavaScript bằng tiếng Việt: biến, kiểu dữ liệu, toán tử, chuỗi, điều kiện, vòng lặp, hàm, mảng, object, destructuring và xử lý lỗi. Có phòng thử kiểu dữ liệu tương tác và bảng so sánh == với === do trình duyệt tính trực tiếp. Giống một cheat sheet hay bài học nhập môn JS, chữ đen trên nền trắng với điểm nhấn xanh lam.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#ecebf3);--mute:light-dark(#5b5c66,#a3a5b8);
+--acc:light-dark(#1d2bd8,#8d97ff);--line:light-dark(#e3e4ea,#262838);--code:light-dark(#f4f5f8,#161829);
+--band:light-dark(#1d2bd8,#151a5c);--bandink:#ffffff;--good:light-dark(#0f7b4a,#5fd39a);--bad:light-dark(#c2331f,#ff8a76);
+--kw:light-dark(#1d2bd8,#9aa3ff);--str:light-dark(#9a4a00,#f2b36b);--num:light-dark(#8a1c7c,#e59ae0);--com:light-dark(#6f7180,#7f8297)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Spectral,Georgia,serif;font-weight:600;line-height:1.1;margin:0}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05}
+h2{font-size:clamp(28px,3.4vw,38px);margin-bottom:10px}
+h3{font-size:21px;margin:28px 0 8px}
+p{margin:0 0 12px;max-width:68ch}
+a{color:var(--acc)}
+code,pre,kbd{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace}
+:not(pre)>code{background:var(--code);padding:1px 6px;border-radius:5px;font-size:.88em}
+.band{padding-block:clamp(28px,4vw,60px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--band);color:var(--bandink);padding-bottom:clamp(28px,4vw,52px)}
+header p{color:#dfe2ff;font-size:17.5px}
+header :not(pre)>code{background:rgba(255,255,255,.14);color:#fff}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,56px);align-items:start}
+.lab{background:var(--bg);color:var(--ink);border-radius:14px;padding:20px;box-shadow:0 18px 40px rgba(0,0,30,.28)}
+.lab h3{margin:0 0 4px;font-size:20px}
+.lab .hint{color:var(--mute);font-size:14px;margin-bottom:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.chips button{font:500 14px/1 "JetBrains Mono",monospace;min-height:40px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--code);color:var(--ink);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.out{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.out div{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.out dt{font:13px "JetBrains Mono",monospace;color:var(--mute)}
+.out dd{margin:2px 0 0;font:500 18px/1.3 "JetBrains Mono",monospace;overflow-wrap:anywhere}
+.out .big{grid-column:1/-1;display:flex;align-items:center;gap:14px}
+.pill{font:600 15px Inter,sans-serif;padding:6px 12px;border-radius:999px;color:#fff}
+.pill.t{background:var(--good)}.pill.f{background:var(--bad)}
+nav.toc{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:4px;padding:8px max(5vw,16px);max-width:1240px;margin:0 auto}
+nav a{flex:none;text-decoration:none;color:var(--ink);font-size:14.5px;padding:8px 12px;border-radius:8px}
+nav a:hover{background:var(--code);color:var(--acc)}
+@media(max-width:900px){nav.toc{position:static}.hero{grid-template-columns:minmax(0,1fr)}}
+section.band{border-bottom:1px solid var(--line)}
+.lead{font-size:18px;color:var(--ink);max-width:70ch;margin-bottom:18px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 32px;align-items:start}
+@media(max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.code{position:relative;margin:10px 0 18px}
+.code pre{margin:0;background:var(--code);border:1px solid var(--line);border-radius:10px;padding:14px 16px;font-size:14px;line-height:1.6;overflow-x:auto}
+.copy{position:absolute;top:6px;right:6px;font:500 12.5px Inter,sans-serif;min-height:32px;padding:0 10px;border-radius:7px;border:1px solid var(--line);background:var(--bg);color:var(--mute);cursor:pointer}
+.k{color:var(--kw);font-weight:500}.s{color:var(--str)}.n{color:var(--num)}.c{color:var(--com);font-style:italic}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;font-size:14px;color:var(--mute)}
+td code{white-space:nowrap}
+.note{border-left:3px solid var(--acc);padding:4px 0 4px 14px;color:var(--ink);margin:14px 0;max-width:70ch}
+.matrix{border-collapse:separate;border-spacing:3px;width:auto;font:13px "JetBrains Mono",monospace}
+.matrix th{font:500 12.5px "JetBrains Mono",monospace;color:var(--mute);padding:4px 6px;border:0;white-space:nowrap}
+.matrix td{width:34px;height:30px;padding:0;border:0;border-radius:5px;background:var(--code);text-align:center;vertical-align:middle}
+.matrix td.y{background:var(--acc);color:#fff}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;margin:6px 0 12px}
+.seg button{font:500 14px "JetBrains Mono",monospace;min-height:40px;padding:0 16px;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--acc);color:#fff}
+.steps{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px}
+.steps li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:baseline}
+.steps b{font:600 13px "JetBrains Mono",monospace;background:var(--acc);color:#fff;border-radius:6px;padding:2px 8px}
+footer{color:var(--mute);font-size:14px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band">
+ <div class="wrap hero">
+  <div>
+   <h1>Cú pháp JavaScript, từ biến đến xử lý lỗi</h1>
+   <p style="margin-top:16px">JavaScript là ngôn ngữ kiểu động: biến không mang kiểu, giá trị mới mang kiểu. Phần lớn lỗi người mới gặp đến từ ba chỗ: chọn sai <code>var</code>/<code>let</code>/<code>const</code>, ép kiểu ngầm của <code>==</code>, và giá trị falsy.</p>
+   <p>Thử ngay bên phải: chọn một giá trị để xem JavaScript nhìn nó thế nào. Mọi kết quả do trình duyệt của bạn tính trực tiếp.</p>
+  </div>
+  <div class="lab" aria-live="polite">
+   <h3>Phòng thử kiểu dữ liệu</h3>
+   <div class="hint">Chọn một giá trị</div>
+   <div class="chips" id="chips" role="group" aria-label="Giá trị"></div>
+   <dl class="out" id="out"></dl>
+  </div>
+ </div>
+</header>
+
+<nav class="toc" aria-label="Mục lục"><div class="scroll">
+ <a href="#bien">Biến</a><a href="#kieu">Kiểu dữ liệu</a><a href="#toantu">Toán tử</a><a href="#chuoi">Chuỗi</a><a href="#dieukien">Điều kiện</a><a href="#vonglap">Vòng lặp</a><a href="#ham">Hàm</a><a href="#mang">Mảng & object</a><a href="#destructuring">Destructuring</a><a href="#loi">Xử lý lỗi</a><a href="#quytac">Quy tắc viết</a>
+</div></nav>
+
+<main>
+<section class="band" id="bien"><div class="wrap">
+ <h2>Biến: mặc định dùng const</h2>
+ <p class="lead">Dùng <code>const</code> cho mọi thứ, chỉ đổi sang <code>let</code> khi thật sự cần gán lại. <code>var</code> là cách cũ, có phạm vi hàm và hoisting gây bất ngờ, nên tránh.</p>
+ <div class="scroll"><table class="stack">
+  <thead><tr><th>Từ khóa</th><th>Phạm vi</th><th>Gán lại</th><th>Khai báo lại</th><th>Dùng trước khai báo</th></tr></thead>
+  <tbody>
+   <tr><td><code>const</code></td><td>Khối <code>{ }</code></td><td>Không</td><td>Không</td><td>Lỗi (TDZ)</td></tr>
+   <tr><td><code>let</code></td><td>Khối <code>{ }</code></td><td>Có</td><td>Không</td><td>Lỗi (TDZ)</td></tr>
+   <tr><td><code>var</code></td><td>Cả hàm</td><td>Có</td><td>Có</td><td>Ra <code>undefined</code></td></tr>
+  </tbody>
+ </table></div>
+ <div class="grid2">
+  <div class="code"><pre data-js>const PI = 3.14;
+let count = 0;
+count = count + 1;   // OK
+PI = 3;              // TypeError: Assignment to constant variable
+
+// Tên biến: chữ, số, _ và $, không bắt đầu bằng số
+const userName = "An";   // camelCase cho biến, hàm
+const MAX_SIZE = 100;    // HOA_GẠCH_DƯỚI cho hằng số cấu hình</pre></div>
+  <div class="code"><pre data-js>// const khóa THAM CHIẾU, không khóa nội dung
+const user = { name: "An" };
+user.name = "Bình";      // OK
+user = {};               // TypeError
+
+const list = [1, 2];
+list.push(3);            // OK: [1, 2, 3]</pre></div>
+ </div>
+ <p class="note"><b>TDZ</b> (temporal dead zone) là đoạn từ đầu khối tới dòng khai báo <code>let</code>/<code>const</code>. Dùng biến trong đoạn đó sẽ ném <code>ReferenceError</code>.</p>
+</div></section>
+
+<section class="band" id="kieu"><div class="wrap">
+ <h2>Kiểu dữ liệu: 7 nguyên thủy và object</h2>
+ <p class="lead">Giá trị nguyên thủy được sao chép theo giá trị và không sửa được. Mọi thứ còn lại, gồm mảng và hàm, là object và được truyền theo tham chiếu.</p>
+ <div class="scroll"><table class="stack">
+  <thead><tr><th>Kiểu</th><th>Ví dụ</th><th><code>typeof</code></th><th>Ghi chú</th></tr></thead>
+  <tbody>
+   <tr><td>string</td><td><code>"xin chào"</code>, <code>'a'</code>, <code>`x`</code></td><td><code>"string"</code></td><td>Ba loại dấu nháy đều được</td></tr>
+   <tr><td>number</td><td><code>42</code>, <code>3.14</code>, <code>NaN</code>, <code>Infinity</code></td><td><code>"number"</code></td><td>Một kiểu cho cả số nguyên và thực; <code>0.1 + 0.2 !== 0.3</code></td></tr>
+   <tr><td>bigint</td><td><code>10n</code></td><td><code>"bigint"</code></td><td>Số nguyên rất lớn, không trộn với number</td></tr>
+   <tr><td>boolean</td><td><code>true</code>, <code>false</code></td><td><code>"boolean"</code></td><td></td></tr>
+   <tr><td>undefined</td><td><code>undefined</code></td><td><code>"undefined"</code></td><td>Biến chưa được gán giá trị</td></tr>
+   <tr><td>null</td><td><code>null</code></td><td><code>"object"</code></td><td>"Cố ý không có giá trị"; kết quả typeof là lỗi lịch sử</td></tr>
+   <tr><td>symbol</td><td><code>Symbol("id")</code></td><td><code>"symbol"</code></td><td>Giá trị duy nhất, dùng làm key ẩn</td></tr>
+   <tr><td>object</td><td><code>{}</code>, <code>[]</code>, <code>new Date()</code></td><td><code>"object"</code></td><td>Kiểm tra mảng bằng <code>Array.isArray()</code></td></tr>
+   <tr><td>function</td><td><code>() =&gt; 1</code></td><td><code>"function"</code></td><td>Thực chất là object gọi được</td></tr>
+  </tbody>
+ </table></div>
+ <h3>Chuyển đổi kiểu tường minh</h3>
+ <div class="code"><pre data-js>Number("42")      // 42
+Number("42px")    // NaN  → dùng parseInt("42px") = 42
+String(42)        // "42"
+Boolean("")       // false
+Number.isNaN(NaN) // true  (NaN là giá trị duy nhất không bằng chính nó)
+(3.14159).toFixed(2) // "3.14"</pre></div>
+</div></section>
+
+<section class="band" id="toantu"><div class="wrap">
+ <h2>Toán tử: luôn so sánh bằng ===</h2>
+ <p class="lead"><code>==</code> ép hai vế về cùng kiểu rồi mới so sánh, nên cho ra những kết quả khó đoán. <code>===</code> so sánh cả kiểu lẫn giá trị. Bảng dưới do trình duyệt tính: ô xanh là cặp được coi là bằng nhau.</p>
+ <div class="seg" role="group" aria-label="Toán tử so sánh"><button id="opLoose" aria-pressed="true">==</button><button id="opStrict" aria-pressed="false">===</button></div>
+ <div class="scroll"><table class="matrix" id="matrix"></table></div>
+ <p id="mcount" style="color:var(--mute);font-size:14px;margin-top:8px"></p>
+
+ <h3>Các nhóm toán tử</h3>
+ <div class="scroll"><table class="stack">
+  <thead><tr><th>Nhóm</th><th>Toán tử</th><th>Ví dụ</th></tr></thead>
+  <tbody>
+   <tr><td>Số học</td><td><code>+ - * / % **</code></td><td><code>7 % 3</code> → 1, <code>2 ** 3</code> → 8</td></tr>
+   <tr><td>Gán</td><td><code>= += -= *= ??= ||= &amp;&amp;=</code></td><td><code>x ??= 5</code> gán nếu x là null/undefined</td></tr>
+   <tr><td>Tăng giảm</td><td><code>++ --</code></td><td><code>i++</code> trả giá trị cũ, <code>++i</code> trả giá trị mới</td></tr>
+   <tr><td>So sánh</td><td><code>=== !== &lt; &gt; &lt;= &gt;=</code></td><td><code>"b" &gt; "a"</code> → true</td></tr>
+   <tr><td>Logic</td><td><code>&amp;&amp; || !</code></td><td>Trả về một trong hai vế, không nhất thiết là boolean</td></tr>
+   <tr><td>Nullish</td><td><code>??</code></td><td><code>0 ?? 5</code> → 0, <code>null ?? 5</code> → 5</td></tr>
+   <tr><td>Optional chaining</td><td><code>?.</code></td><td><code>user?.address?.city</code> không lỗi khi thiếu</td></tr>
+   <tr><td>Ba ngôi</td><td><code>? :</code></td><td><code>age &gt;= 18 ? "lớn" : "nhỏ"</code></td></tr>
+   <tr><td>Spread / rest</td><td><code>...</code></td><td><code>[...a, ...b]</code>, <code>{...obj}</code></td></tr>
+  </tbody>
+ </table></div>
+ <div class="code"><pre data-js>// || lấy vế phải khi vế trái FALSY; ?? chỉ khi vế trái null/undefined
+const qty1 = 0 || 10;   // 10  (0 bị coi là "không có")
+const qty2 = 0 ?? 10;   // 0   (0 là giá trị hợp lệ)
+
+// && dùng để chạy có điều kiện
+isLoggedIn && showMenu();
+
+"5" + 1   // "51"  (+ với chuỗi là nối chuỗi)
+"5" - 1   // 4     (- ép sang số)</pre></div>
+ <p class="note">Tám giá trị <b>falsy</b>: <code>false</code>, <code>0</code>, <code>-0</code>, <code>0n</code>, <code>""</code>, <code>null</code>, <code>undefined</code>, <code>NaN</code>. Mọi giá trị khác đều truthy, kể cả <code>"0"</code>, <code>[]</code> và <code>{}</code>.</p>
+</div></section>
+
+<section class="band" id="chuoi"><div class="wrap">
+ <h2>Chuỗi: dùng template literal để ghép</h2>
+ <p class="lead">Dấu backtick <code>`</code> cho phép chèn biểu thức bằng <code>${ }</code> và viết nhiều dòng. Chuỗi không sửa được: mọi phương thức đều trả về chuỗi mới.</p>
+ <div class="grid2">
+  <div class="code"><pre data-js>const name = "An", age = 20;
+const msg = `Xin chào ${name}, năm sau bạn ${age + 1} tuổi`;
+
+const html = `
+  &lt;li&gt;${name}&lt;/li&gt;
+`;  // nhiều dòng
+
+"abc".length      // 3
+"abc"[0]          // "a"
+"abc".at(-1)      // "c"</pre></div>
+  <div class="code"><pre data-js>"JavaScript".slice(0, 4)      // "Java"
+"  hi  ".trim()               // "hi"
+"a,b,c".split(",")            // ["a", "b", "c"]
+"Hello".toUpperCase()         // "HELLO"
+"rentmate".includes("rent")   // true
+"file.js".endsWith(".js")     // true
+"ha".repeat(3)                // "hahaha"
+"a-b-c".replaceAll("-", "/")  // "a/b/c"
+"7".padStart(3, "0")          // "007"</pre></div>
+ </div>
+</div></section>
+
+<section class="band" id="dieukien"><div class="wrap">
+ <h2>Điều kiện: if, switch và toán tử ba ngôi</h2>
+ <p class="lead">Dùng <code>if</code> cho logic chung, ba ngôi cho việc chọn một giá trị, <code>switch</code> khi so một biến với nhiều hằng. Trả về sớm (early return) giúp tránh if lồng sâu.</p>
+ <div class="grid2">
+  <div class="code"><pre data-js>if (score >= 8) {
+  grade = "Giỏi";
+} else if (score >= 5) {
+  grade = "Đạt";
+} else {
+  grade = "Chưa đạt";
+}
+
+const label = stock > 0 ? "Còn hàng" : "Hết hàng";
+
+// Early return
+function rent(item) {
+  if (!item) return null;
+  if (!item.available) return "Đã cho thuê";
+  return "OK";
+}</pre></div>
+  <div class="code"><pre data-js>switch (status) {
+  case "pending":
+    showWaiting();
+    break;            // quên break sẽ chạy tiếp case dưới
+  case "approved":
+  case "active":      // gộp nhiều case
+    showRental();
+    break;
+  default:
+    showError();
+}
+
+// Thay switch bằng object tra cứu
+const icons = { pending: "⏳", active: "✔" };
+const icon = icons[status] ?? "?";</pre></div>
+ </div>
+</div></section>
+
+<section class="band" id="vonglap"><div class="wrap">
+ <h2>Vòng lặp: for…of cho giá trị, for…in cho key</h2>
+ <p class="lead">Với mảng, ưu tiên <code>for…of</code> hoặc các phương thức <code>map</code>/<code>filter</code>/<code>forEach</code>. <code>for…in</code> duyệt key của object và không nên dùng cho mảng.</p>
+ <div class="grid2">
+  <div class="code"><pre data-js>for (let i = 0; i < 3; i++) {
+  console.log(i);          // 0 1 2
+}
+
+for (const fruit of ["táo", "cam"]) {
+  console.log(fruit);      // táo, cam
+}
+
+for (const ch of "abc") { }   // duyệt từng ký tự
+
+for (const [i, v] of ["a", "b"].entries()) {
+  console.log(i, v);       // 0 a, 1 b
+}</pre></div>
+  <div class="code"><pre data-js>const user = { name: "An", age: 20 };
+for (const key in user) {
+  console.log(key, user[key]);  // name An, age 20
+}
+
+let n = 3;
+while (n > 0) { n--; }
+
+do {
+  input = ask();
+} while (!input);           // chạy ít nhất 1 lần
+
+// break thoát vòng lặp, continue bỏ qua lượt hiện tại
+for (const x of [1, 2, 3, 4]) {
+  if (x === 2) continue;
+  if (x === 4) break;
+}</pre></div>
+ </div>
+</div></section>
+
+<section class="band" id="ham"><div class="wrap">
+ <h2>Hàm: ba cách khai báo</h2>
+ <p class="lead">Function declaration được hoisting nên gọi được trước khi khai báo. Arrow function ngắn gọn và không có <code>this</code> riêng, rất hợp cho callback.</p>
+ <div class="grid2">
+  <div class="code"><pre data-js>// 1. Declaration
+function add(a, b) {
+  return a + b;
+}
+
+// 2. Expression
+const sub = function (a, b) {
+  return a - b;
+};
+
+// 3. Arrow function
+const mul = (a, b) => a * b;      // return ngầm
+const square = x => x * x;        // 1 tham số
+const make = name => ({ name });  // trả object: bọc ( )
+const log = () => {               // nhiều lệnh: dùng { } và return
+  console.log("hi");
+};</pre></div>
+  <div class="code"><pre data-js>// Tham số mặc định
+function greet(name = "Khách") {
+  return `Chào ${name}`;
+}
+
+// Rest: gom tham số thành mảng
+function sum(...nums) {
+  return nums.reduce((s, n) => s + n, 0);
+}
+sum(1, 2, 3);   // 6
+
+// Hàm là giá trị: truyền vào, trả ra
+const twice = fn => x => fn(fn(x));
+twice(square)(3);   // 81
+
+// Hàm không return trả về undefined</pre></div>
+ </div>
+</div></section>
+
+<section class="band" id="mang"><div class="wrap">
+ <h2>Mảng và object: viết bằng literal</h2>
+ <p class="lead">Tạo bằng <code>[ ]</code> và <code>{ }</code> thay cho <code>new Array()</code>/<code>new Object()</code>. Truy cập mảng bằng chỉ số từ 0, object bằng dấu chấm hoặc ngoặc vuông.</p>
+ <div class="grid2">
+  <div class="code"><pre data-js>const nums = [10, 20, 30];
+nums[0];          // 10
+nums.length;      // 3
+nums.push(40);    // thêm cuối
+nums.pop();       // bỏ cuối
+
+const doubled = nums.map(n => n * 2);       // [20, 40, 60]
+const big = nums.filter(n => n > 15);       // [20, 30]
+const total = nums.reduce((s, n) => s + n, 0); // 60
+const found = nums.find(n => n > 15);       // 20
+nums.includes(20);                          // true</pre></div>
+  <div class="code"><pre data-js>const key = "email";
+const user = {
+  name: "An",
+  age: 20,
+  "full name": "Nguyễn An",   // key có dấu cách: cần nháy
+  [key]: "an@example.com",    // key tính toán
+  greet() {                   // method
+    return `Tôi là ${this.name}`;
+  },
+};
+
+user.name;              // "An"
+user["full name"];      // "Nguyễn An"
+user.phone = "0901";    // thêm thuộc tính
+delete user.phone;      // xóa
+Object.keys(user);      // ["name", "age", ...]</pre></div>
+ </div>
+</div></section>
+
+<section class="band" id="destructuring"><div class="wrap">
+ <h2>Destructuring và spread: tách và gộp</h2>
+ <p class="lead">Destructuring lấy giá trị ra biến theo vị trí (mảng) hoặc theo tên (object). Spread <code>...</code> trải phần tử ra để sao chép hoặc gộp.</p>
+ <div class="grid2">
+  <div class="code"><pre data-js>const [a, b, ...rest] = [1, 2, 3, 4];
+// a = 1, b = 2, rest = [3, 4]
+
+let x = 1, y = 2;
+[x, y] = [y, x];        // hoán đổi
+
+const { name, age = 18 } = user;
+const { name: fullName } = user;   // đổi tên
+const { address: { city } = {} } = user; // lồng nhau
+
+// Dùng ngay trong tham số
+function show({ name, age }) { }</pre></div>
+  <div class="code"><pre data-js>const copy = [...nums];              // sao chép nông
+const all = [...nums, 99, ...more];  // gộp mảng
+Math.max(...nums);                   // trải thành tham số
+
+const updated = { ...user, age: 21 };   // sao chép + ghi đè
+const config = { ...defaults, ...opts };
+
+// Spread chỉ sao chép NÔNG:
+// object con vẫn dùng chung tham chiếu
+const deep = structuredClone(user);  // sao chép sâu</pre></div>
+ </div>
+</div></section>
+
+<section class="band" id="loi"><div class="wrap">
+ <h2>Xử lý lỗi: try, catch, finally</h2>
+ <p class="lead">Bọc đoạn có thể lỗi trong <code>try</code>; <code>catch</code> nhận object lỗi; <code>finally</code> luôn chạy. Ném lỗi bằng <code>throw new Error()</code> để có stack trace.</p>
+ <div class="grid2">
+  <div class="code"><pre data-js>try {
+  const data = JSON.parse(text);
+  console.log(data);
+} catch (err) {
+  console.error("JSON sai:", err.message);
+} finally {
+  hideSpinner();          // luôn chạy
+}</pre></div>
+  <div class="code"><pre data-js>function withdraw(balance, amount) {
+  if (amount > balance) {
+    throw new Error("Số dư không đủ");
+  }
+  return balance - amount;
+}
+
+// Các loại lỗi hay gặp
+// ReferenceError: dùng biến chưa khai báo
+// TypeError: gọi undefined như hàm, gán lại const
+// SyntaxError: viết sai cú pháp</pre></div>
+ </div>
+</div></section>
+
+<section class="band" id="quytac"><div class="wrap">
+ <h2>Quy tắc viết code gọn và an toàn</h2>
+ <ol class="steps">
+  <li><b>1</b><span><code>const</code> trước, <code>let</code> khi cần gán lại, không dùng <code>var</code>.</span></li>
+  <li><b>2</b><span>Luôn dùng <code>===</code> và <code>!==</code>.</span></li>
+  <li><b>3</b><span>Dùng <code>??</code> thay <code>||</code> khi 0 hoặc chuỗi rỗng là giá trị hợp lệ.</span></li>
+  <li><b>4</b><span>Ghép chuỗi bằng template literal thay cho dấu <code>+</code>.</span></li>
+  <li><b>5</b><span>Ưu tiên <code>map</code>/<code>filter</code>/<code>reduce</code> không làm thay đổi mảng gốc.</span></li>
+  <li><b>6</b><span>Đặt dấu chấm phẩy cuối câu lệnh, hoặc để Prettier lo; đừng xuống dòng ngay sau <code>return</code>.</span></li>
+  <li><b>7</b><span>Comment bằng <code>// một dòng</code> hoặc <code>/* nhiều dòng */</code>; viết "tại sao", không viết lại "cái gì".</span></li>
+ </ol>
+ <div class="code" style="margin-top:20px"><pre data-js>// Bẫy tự chèn dấu chấm phẩy (ASI)
+function get() {
+  return          // JS tự chèn ; ở đây
+    { ok: true }; // → hàm trả về undefined
+}</pre></div>
+</div></section>
+</main>
+
+<footer class="band"><div class="wrap">Cú pháp theo chuẩn ECMAScript 2023, chạy trên mọi trình duyệt hiện đại và Node.js 18 trở lên.</div></footer>
+
+<script>
+{
+const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KW = /^(const|let|var|function|return|if|else|for|while|do|of|in|switch|case|break|continue|default|try|catch|finally|throw|new|typeof|true|false|null|undefined|class|this)$/;
+const TOK = /(\/\/.*$|\/\*[\s\S]*?\*\/)|("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|`(?:[^`\\]|\\.)*`)|\b(\d+(?:\.\d+)?n?)\b|\b([A-Za-z_$][\w$]*)\b/gm;
+const hl = src => {
+  let out = '', last = 0;
+  for (const m of src.matchAll(TOK)) {
+    out += esc(src.slice(last, m.index));
+    const t = esc(m[0]);
+    if (m[1]) out += `<span class="c">${t}</span>`;
+    else if (m[2]) out += `<span class="s">${t}</span>`;
+    else if (m[3]) out += `<span class="n">${t}</span>`;
+    else out += KW.test(m[0]) ? `<span class="k">${t}</span>` : t;
+    last = m.index + m[0].length;
+  }
+  return out + esc(src.slice(last));
+};
+for (const pre of document.querySelectorAll('pre[data-js]')) {
+  const src = pre.textContent;
+  pre.innerHTML = hl(src);
+  const b = document.createElement('button');
+  b.className = 'copy'; b.type = 'button'; b.textContent = 'Sao chép';
+  b.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(src); b.textContent = 'Đã chép'; }
+    catch { b.textContent = 'Không chép được'; }
+    setTimeout(() => b.textContent = 'Sao chép', 1500);
+  });
+  pre.parentElement.append(b);
+}
+
+// Phòng thử kiểu dữ liệu
+const sym = Symbol('id');
+const vals = [
+  ['42', 42], ['0', 0], ['""', ''], ['"0"', '0'], ['"abc"', 'abc'], ['NaN', NaN],
+  ['null', null], ['undefined', undefined], ['true', true], ['[]', []], ['[1,2]', [1, 2]],
+  ['{}', {}], ['10n', 10n], ['Symbol("id")', sym], ['() => 1', () => 1]
+];
+const show = v => {
+  if (typeof v === 'string') return JSON.stringify(v);
+  if (typeof v === 'bigint') return v + 'n';
+  if (typeof v === 'symbol') return v.toString();
+  if (typeof v === 'function') return 'function';
+  if (Array.isArray(v)) return '[' + v.join(',') + ']';
+  if (v && typeof v === 'object') return '{}';
+  return String(v);
+};
+const tryIt = f => { try { return show(f()); } catch (e) { return e.name; } };
+const chips = document.getElementById('chips'), out = document.getElementById('out');
+chips.innerHTML = vals.map(([l], i) => `<button type="button" data-i="${i}" aria-pressed="false">${esc(l)}</button>`).join('');
+const pick = i => {
+  const [label, v] = vals[i];
+  for (const b of chips.children) b.setAttribute('aria-pressed', b.dataset.i == i);
+  const truthy = !!v;
+  const rows = [
+    ['typeof ' + label, JSON.stringify(typeof v)],
+    ['Array.isArray', String(Array.isArray(v))],
+    ['String(x)', tryIt(() => String(v))],
+    ['Number(x)', tryIt(() => Number(v))],
+    ['x == 0', tryIt(() => v == 0)],
+    ['x === 0', tryIt(() => v === 0)]
+  ];
+  out.innerHTML = `<div class="big"><span class="pill ${truthy ? 't' : 'f'}">${truthy ? 'truthy' : 'falsy'}</span><span>${truthy ? 'if (x) sẽ chạy' : 'if (x) sẽ bỏ qua'}</span></div>` +
+    rows.map(([k, r]) => `<div><dt>${esc(k)}</dt><dd>${esc(r)}</dd></div>`).join('');
+};
+chips.addEventListener('click', e => { const b = e.target.closest('button'); if (b) pick(+b.dataset.i); });
+pick(3);
+
+// Ma trận so sánh == / ===
+const mv = [['true', true], ['false', false], ['1', 1], ['0', 0], ['"1"', '1'], ['"0"', '0'], ['""', ''], ['null', null], ['undefined', undefined], ['NaN', NaN], ['[]', []], ['[0]', [0]]];
+const mt = document.getElementById('matrix'), mc = document.getElementById('mcount');
+const lb = document.getElementById('opLoose'), sb = document.getElementById('opStrict');
+const draw = strict => {
+  lb.setAttribute('aria-pressed', !strict); sb.setAttribute('aria-pressed', strict);
+  let pairs = 0;
+  mt.innerHTML = '<tr><th></th>' + mv.map(([l]) => `<th>${esc(l)}</th>`).join('') + '</tr>' +
+    mv.map(([la, a], i) => '<tr><th style="text-align:right">' + esc(la) + '</th>' + mv.map(([lb2, b], j) => {
+      const eq = strict ? a === b : a == b;
+      if (eq && i !== j) pairs++;
+      return `<td class="${eq ? 'y' : ''}" title="${esc(la)} ${strict ? '===' : '=='} ${esc(lb2)} → ${eq}">${eq ? '✓' : ''}</td>`;
+    }).join('') + '</tr>').join('');
+  mc.textContent = strict
+    ? 'Với ===, chỉ giá trị so với chính nó mới bằng nhau (NaN thậm chí không bằng chính nó).'
+    : `Với ==, có ${pairs / 2} cặp giá trị khác nhau bị coi là bằng nhau, như "" == 0 và [] == false.`;
+};
+lb.addEventListener('click', () => draw(false));
+sb.addEventListener('click', () => draw(true));
+draw(false);
+}
+</script>
+</body>
+</html>
