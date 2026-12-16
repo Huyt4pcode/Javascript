@@ -1,0 +1,11 @@
+{
+  "name": "du-an-thue-do",
+  "version": "1.0.0",
+  "description": "Ứng dụng quản lý cho thuê đồ, dùng để luyện kiến thức JavaScript",
+  "type": "module",
+  "scripts": {
+    "start": "node src/index.js",
+    "demo": "node src/demo.js",
+    "test": "node --test"
+  }
+}
