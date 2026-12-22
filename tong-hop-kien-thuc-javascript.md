@@ -1889,6 +1889,64 @@ console.log("D");
 
 Vì vậy dù `setTimeout` có delay `0`, callback Promise vẫn chạy trước.
 
+#### Cái nào là microtask, cái nào là macrotask?
+
+| Microtask (ưu tiên trước) | Macrotask (chạy sau) |
+|---|---|
+| Callback của `.then`, `.catch`, `.finally` | Callback của `setTimeout`, `setInterval` |
+| Phần code **sau** `await` | Sự kiện do người dùng tạo ra (click, gõ phím) |
+| `queueMicrotask(fn)` | I/O: đọc file, dữ liệu mạng về |
+| `MutationObserver` (trình duyệt) | `setImmediate` (Node.js) |
+
+- **Mẹo nhớ:** liên quan đến Promise hoặc `await` là microtask. Hẹn giờ, sự kiện và I/O là macrotask.
+- Bản thân lời gọi `setTimeout(...)` và `.then(...)` chạy **đồng bộ**, chỉ callback bên trong mới được xếp vào hàng đợi.
+- Ở bước 2, JS chạy **hết sạch** hàng đợi microtask, kể cả microtask mới sinh ra trong lúc chạy, rồi mới lấy một macrotask.
+
+#### Hai chỗ dễ nhầm
+
+```js
+new Promise(resolve => {
+  console.log("1");              // đồng bộ
+  resolve();
+}).then(() => console.log("3")); // microtask
+console.log("2");
+// Kết quả: 1, 2, 3
+```
+
+```js
+async function f() {
+  console.log("1"); // đồng bộ
+  await null;
+  console.log("3"); // microtask
+}
+f();
+console.log("2");
+// Kết quả: 1, 2, 3
+```
+
+**Giải thích:**
+- Hàm truyền vào `new Promise(...)` chạy **ngay lập tức**, chỉ callback của `.then` mới là microtask.
+- Hàm `async` chạy đồng bộ cho đến khi gặp `await` đầu tiên (kể cả biểu thức đứng sau `await`). Phần còn lại mới là microtask.
+
+#### Tự kiểm tra
+
+Thử đoán thứ tự in ra trước khi xem đáp án:
+
+```js
+setTimeout(() => console.log("1"), 0);
+Promise.resolve()
+  .then(() => console.log("2"))
+  .then(() => console.log("3"));
+queueMicrotask(() => console.log("4"));
+console.log("5");
+```
+
+**Đáp án:** `5, 2, 4, 3, 1`
+- `5` là code đồng bộ nên chạy đầu tiên.
+- `2` và `4` đã nằm sẵn trong hàng đợi microtask theo đúng thứ tự đó.
+- `3` chỉ được xếp vào sau khi `2` chạy xong, nên đứng sau `4`.
+- `1` là macrotask nên chạy cuối cùng.
+
 ### 10.3. Callback
 
 ```js
