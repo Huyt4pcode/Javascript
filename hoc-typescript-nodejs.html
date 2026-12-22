@@ -1,0 +1,3382 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Học TypeScript &amp; Node.js</title>
+<style>
+/*!
+ * Giao diện dựng theo hệ thiết kế của Pico CSS v2.1.1 (https://picocss.com)
+ * Copyright 2019-2024 Pico - MIT License
+ * Lấy lại từ Pico: bảng màu Azure + Slate, thang chữ co giãn theo màn hình, khoảng cách,
+ * focus ring, button, ô tìm kiếm, card (article), accordion (details), progress, switch,
+ * tooltip, kbd, mark, bảng, modal (dialog) và nhóm nút (role=group).
+ */
+
+/* ===================== Token chung (theo :root của Pico) ===================== */
+:root {
+  --pico-font-family-emoji: "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --pico-font-family-sans-serif: system-ui, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, Helvetica, Arial, "Helvetica Neue", sans-serif, var(--pico-font-family-emoji);
+  --pico-font-family-monospace: "Cascadia Code", ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace, var(--pico-font-family-emoji);
+  --pico-font-size: 100%;
+  --pico-line-height: 1.5;
+  --pico-border-radius: 0.25rem;
+  --pico-border-width: 0.0625rem;
+  --pico-outline-width: 0.125rem;
+  --pico-transition: 0.2s ease-in-out;
+  --pico-spacing: 1rem;
+  --pico-typography-spacing-vertical: 1rem;
+  --pico-form-element-spacing-vertical: 0.75rem;
+  --pico-form-element-spacing-horizontal: 1rem;
+  --pico-modal-overlay-backdrop-filter: blur(0.375rem);
+  --pico-icon-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='rgb(136, 145, 164)' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  --pico-icon-search: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='rgb(136, 145, 164)' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'%3E%3C/circle%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'%3E%3C/line%3E%3C/svg%3E");
+  --pico-icon-close: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='rgb(136, 145, 164)' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cline x1='18' y1='6' x2='6' y2='18'%3E%3C/line%3E%3Cline x1='6' y1='6' x2='18' y2='18'%3E%3C/line%3E%3C/svg%3E");
+
+  /* Riêng cho trang này */
+  --ts: #3178c6;
+  --node: #5fa04e;
+  --sidebar-w: 18.5rem;
+  --content-w: 50rem;
+  --topbar-h: 3.25rem;
+  --card-pad-y: 1.25rem;
+  --card-pad-x: 1.25rem;
+}
+
+/* Pico tăng cỡ chữ gốc theo độ rộng màn hình; mọi kích thước bên dưới dùng rem nên co giãn theo */
+@media (min-width: 576px) { :root { --pico-font-size: 106.25%; } }
+@media (min-width: 1280px) { :root { --pico-font-size: 112.5%; } }
+@media (min-width: 768px) { :root { --card-pad-y: 1.5rem; --card-pad-x: 1.75rem; } }
+
+/* ===================== Theme tối (Pico dark) ===================== */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --pico-background-color: rgb(19, 22.5, 30.5);
+  --pico-color: #c2c7d0;
+  --pico-text-selection-color: rgba(1, 170, 255, 0.1875);
+  --pico-muted-color: #7b8495;
+  --pico-muted-border-color: #202632;
+  --pico-primary: #01aaff;
+  --pico-primary-background: #0172ad;
+  --pico-primary-underline: rgba(1, 170, 255, 0.5);
+  --pico-primary-hover: #79c0ff;
+  --pico-primary-hover-background: #017fc0;
+  --pico-primary-focus: rgba(1, 170, 255, 0.375);
+  --pico-primary-inverse: #fff;
+  --pico-secondary: #969eaf;
+  --pico-secondary-background: #525f7a;
+  --pico-secondary-hover: #b3b9c5;
+  --pico-secondary-hover-background: #5d6b89;
+  --pico-secondary-focus: rgba(144, 158, 190, 0.25);
+  --pico-secondary-inverse: #fff;
+  --pico-contrast-background: #eff1f4;
+  --pico-contrast-inverse: #000;
+  --pico-box-shadow: 0.0145rem 0.029rem 0.174rem rgba(7, 8.5, 12, 0.01698), 0.0335rem 0.067rem 0.402rem rgba(7, 8.5, 12, 0.024), 0.0625rem 0.125rem 0.75rem rgba(7, 8.5, 12, 0.03), 0.1125rem 0.225rem 1.35rem rgba(7, 8.5, 12, 0.036), 0.2085rem 0.417rem 2.502rem rgba(7, 8.5, 12, 0.04302), 0.5rem 1rem 6rem rgba(7, 8.5, 12, 0.06), 0 0 0 0.0625rem rgba(7, 8.5, 12, 0.015);
+  --pico-h1-color: #f0f1f3;
+  --pico-h2-color: #e0e3e7;
+  --pico-h3-color: #c2c7d0;
+  --pico-mark-background-color: #014063;
+  --pico-mark-color: #fff;
+  --pico-ins-color: #62af9a;
+  --pico-del-color: rgb(205.5, 126, 123);
+  --pico-table-border-color: var(--pico-muted-border-color);
+  --pico-table-row-stripped-background-color: rgba(111, 120, 135, 0.0375);
+  --pico-code-background-color: rgb(26, 30.5, 40.25);
+  --pico-code-color: #8891a4;
+  --pico-code-kbd-background-color: var(--pico-color);
+  --pico-code-kbd-color: var(--pico-background-color);
+  --pico-form-element-background-color: rgb(28, 33, 43.5);
+  --pico-form-element-selected-background-color: #2a3140;
+  --pico-form-element-border-color: #2a3140;
+  --pico-form-element-color: #e0e3e7;
+  --pico-form-element-placeholder-color: #8891a4;
+  --pico-form-element-active-background-color: rgb(26, 30.5, 40.25);
+  --pico-form-element-disabled-opacity: 0.5;
+  --pico-form-element-valid-active-border-color: rgb(22, 137, 105.5);
+  --pico-form-element-invalid-active-border-color: rgb(183.25, 63.5, 59);
+  --pico-switch-background-color: #333c4e;
+  --pico-switch-color: #fff;
+  --pico-accordion-active-summary-color: var(--pico-primary-hover);
+  --pico-card-background-color: #181c25;
+  --pico-card-border-color: var(--pico-card-background-color);
+  --pico-card-sectioning-background-color: rgb(26, 30.5, 40.25);
+  --pico-dropdown-hover-background-color: #202632;
+  --pico-modal-overlay-background-color: rgba(7.5, 8.5, 10, 0.75);
+  --pico-progress-background-color: #202632;
+  --pico-tooltip-background-color: var(--pico-contrast-background);
+  --pico-tooltip-color: var(--pico-contrast-inverse);
+  --pico-icon-valid: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='rgb(42, 123, 111)' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'%3E%3C/polyline%3E%3C/svg%3E");
+  --pico-icon-invalid: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='rgb(149.5, 74, 80)' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'%3E%3C/circle%3E%3Cline x1='12' y1='8' x2='12' y2='12'%3E%3C/line%3E%3Cline x1='12' y1='16' x2='12.01' y2='16'%3E%3C/line%3E%3C/svg%3E");
+
+  --warn: #e8ae01;
+  --sidebar-bg: #161a22;
+  --code-border: #262d3a;
+
+  /* Màu cú pháp kiểu VS Code Dark+ */
+  --tok-comment: #6a9955;
+  --tok-keyword: #569cd6;
+  --tok-control: #c586c0;
+  --tok-string: #ce9178;
+  --tok-number: #b5cea8;
+  --tok-type: #4ec9b0;
+  --tok-func: #dcdcaa;
+  --tok-prop: #9cdcfe;
+  --tok-literal: #569cd6;
+  --tok-plain: #d4d4d4;
+}
+
+/* ===================== Theme sáng (Pico light) ===================== */
+[data-theme="light"] {
+  color-scheme: light;
+  --pico-background-color: #fff;
+  --pico-color: #373c44;
+  --pico-text-selection-color: rgba(2, 154, 232, 0.25);
+  --pico-muted-color: #646b79;
+  --pico-muted-border-color: rgb(231, 234, 239.5);
+  --pico-primary: #0172ad;
+  --pico-primary-background: #0172ad;
+  --pico-primary-underline: rgba(1, 114, 173, 0.5);
+  --pico-primary-hover: #015887;
+  --pico-primary-hover-background: #02659a;
+  --pico-primary-focus: rgba(2, 154, 232, 0.5);
+  --pico-primary-inverse: #fff;
+  --pico-secondary: #5d6b89;
+  --pico-secondary-background: #525f7a;
+  --pico-secondary-hover: #48536b;
+  --pico-secondary-hover-background: #48536b;
+  --pico-secondary-focus: rgba(93, 107, 137, 0.25);
+  --pico-secondary-inverse: #fff;
+  --pico-contrast-background: #181c25;
+  --pico-contrast-inverse: #fff;
+  --pico-box-shadow: 0.0145rem 0.029rem 0.174rem rgba(129, 145, 181, 0.01698), 0.0335rem 0.067rem 0.402rem rgba(129, 145, 181, 0.024), 0.0625rem 0.125rem 0.75rem rgba(129, 145, 181, 0.03), 0.1125rem 0.225rem 1.35rem rgba(129, 145, 181, 0.036), 0.2085rem 0.417rem 2.502rem rgba(129, 145, 181, 0.04302), 0.5rem 1rem 6rem rgba(129, 145, 181, 0.06), 0 0 0 0.0625rem rgba(129, 145, 181, 0.015);
+  --pico-h1-color: #2d3138;
+  --pico-h2-color: #373c44;
+  --pico-h3-color: #424751;
+  --pico-mark-background-color: rgb(252.5, 230.5, 191.5);
+  --pico-mark-color: #0f1114;
+  --pico-ins-color: rgb(28.5, 105.5, 84);
+  --pico-del-color: rgb(136, 56.5, 53);
+  --pico-table-border-color: var(--pico-muted-border-color);
+  --pico-table-row-stripped-background-color: rgba(111, 120, 135, 0.0375);
+  --pico-code-background-color: rgb(243, 244.5, 246.75);
+  --pico-code-color: #646b79;
+  --pico-code-kbd-background-color: var(--pico-color);
+  --pico-code-kbd-color: var(--pico-background-color);
+  --pico-form-element-background-color: rgb(251, 251.5, 252.25);
+  --pico-form-element-selected-background-color: #dfe3eb;
+  --pico-form-element-border-color: #cfd5e2;
+  --pico-form-element-color: #23262c;
+  --pico-form-element-placeholder-color: var(--pico-muted-color);
+  --pico-form-element-active-background-color: #fff;
+  --pico-form-element-disabled-opacity: 0.5;
+  --pico-form-element-valid-active-border-color: rgb(39, 152.75, 118.75);
+  --pico-form-element-invalid-active-border-color: rgb(200.25, 79.25, 72.25);
+  --pico-switch-background-color: #bfc7d9;
+  --pico-switch-color: #fff;
+  --pico-accordion-active-summary-color: var(--pico-primary-hover);
+  --pico-card-background-color: var(--pico-background-color);
+  --pico-card-border-color: var(--pico-muted-border-color);
+  --pico-card-sectioning-background-color: rgb(251, 251.5, 252.25);
+  --pico-dropdown-hover-background-color: #eff1f4;
+  --pico-modal-overlay-background-color: rgba(232, 234, 237, 0.75);
+  --pico-progress-background-color: #dfe3eb;
+  --pico-tooltip-background-color: var(--pico-contrast-background);
+  --pico-tooltip-color: var(--pico-contrast-inverse);
+  --pico-icon-valid: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='rgb(76, 154.5, 137.5)' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'%3E%3C/polyline%3E%3C/svg%3E");
+  --pico-icon-invalid: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='rgb(200.25, 79.25, 72.25)' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'%3E%3C/circle%3E%3Cline x1='12' y1='8' x2='12' y2='12'%3E%3C/line%3E%3Cline x1='12' y1='16' x2='12.01' y2='16'%3E%3C/line%3E%3C/svg%3E");
+
+  --warn: #9a6700;
+  --sidebar-bg: rgb(251, 251.5, 252.25);
+  --code-border: #dfe3eb;
+
+  /* Màu cú pháp kiểu VS Code Light+ */
+  --tok-comment: #008000;
+  --tok-keyword: #0000ff;
+  --tok-control: #af00db;
+  --tok-string: #a31515;
+  --tok-number: #098658;
+  --tok-type: #267f99;
+  --tok-func: #795e26;
+  --tok-prop: #001080;
+  --tok-literal: #0000ff;
+  --tok-plain: #1f2328;
+}
+
+/* ===================== Nền tảng (Pico document + typography) ===================== */
+*, *::before, *::after { box-sizing: border-box; background-repeat: no-repeat; }
+
+html {
+  font-size: var(--pico-font-size);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--topbar-h) + 1rem);
+}
+
+html:has(dialog[open]) { overflow: hidden; }
+
+body {
+  margin: 0;
+  background-color: var(--pico-background-color);
+  color: var(--pico-color);
+  font-family: var(--pico-font-family-sans-serif);
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: var(--pico-line-height);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection { background-color: var(--pico-text-selection-color); }
+
+a {
+  color: var(--pico-primary);
+  text-decoration: underline;
+  text-decoration-color: var(--pico-primary-underline);
+  text-underline-offset: 0.125rem;
+  transition: color var(--pico-transition), text-decoration-color var(--pico-transition);
+}
+a:hover { color: var(--pico-primary-hover); text-decoration-color: var(--pico-primary-hover); }
+
+button, input { font: inherit; color: inherit; margin: 0; }
+
+:focus-visible { outline: var(--pico-outline-width) solid var(--pico-primary-focus); outline-offset: 0.125rem; }
+
+h1, h2, h3 {
+  margin: 0 0 var(--pico-typography-spacing-vertical);
+  font-weight: 700;
+  font-family: var(--pico-font-family-sans-serif);
+}
+h1 { color: var(--pico-h1-color); font-size: 2rem; line-height: 1.125; }
+h2 { color: var(--pico-h2-color); font-size: 1.5rem; line-height: 1.175; }
+h3 { color: var(--pico-h3-color); font-size: 1.125rem; line-height: 1.25; }
+
+strong { font-weight: 600; color: var(--pico-h2-color); }
+small { font-size: 0.875em; }
+
+mark {
+  padding: 0.0625rem 0.1875rem;
+  border-radius: 0.125rem;
+  background-color: var(--pico-mark-background-color);
+  color: var(--pico-mark-color);
+}
+
+kbd {
+  display: inline-block;
+  padding: 0.1875rem 0.375rem;
+  border-radius: var(--pico-border-radius);
+  background-color: var(--pico-code-kbd-background-color);
+  color: var(--pico-code-kbd-color);
+  font-family: var(--pico-font-family-monospace);
+  font-size: 0.75rem;
+  line-height: 1;
+}
+
+:not(pre) > code {
+  padding: 0.125rem 0.375rem;
+  border-radius: var(--pico-border-radius);
+  background: var(--pico-code-background-color);
+  color: var(--pico-h2-color);
+  font-family: var(--pico-font-family-monospace);
+  font-size: 0.875em;
+  font-variant-ligatures: none;
+  overflow-wrap: anywhere;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: absolute;
+  left: 0.75rem;
+  top: -4rem;
+  z-index: 100;
+  padding: 0.5rem 0.875rem;
+  border-radius: var(--pico-border-radius);
+  background: var(--pico-primary-background);
+  color: var(--pico-primary-inverse);
+  text-decoration: none;
+}
+.skip-link:focus { top: 0.75rem; }
+
+/* ===================== Button (Pico content/button) ===================== */
+.btn {
+  --b-bg: var(--pico-primary-background);
+  --b-border: var(--pico-primary-background);
+  --b-color: var(--pico-primary-inverse);
+  --b-focus: var(--pico-primary-focus);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: var(--pico-form-element-spacing-vertical) var(--pico-form-element-spacing-horizontal);
+  border: var(--pico-border-width) solid var(--b-border);
+  border-radius: var(--pico-border-radius);
+  background-color: var(--b-bg);
+  color: var(--b-color);
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: var(--pico-line-height);
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color var(--pico-transition), border-color var(--pico-transition), color var(--pico-transition), box-shadow var(--pico-transition);
+}
+.btn:is(:hover, :active, :focus-visible) { --b-bg: var(--pico-primary-hover-background); --b-border: var(--pico-primary-hover-background); }
+.btn:focus-visible { outline: none; box-shadow: 0 0 0 var(--pico-outline-width) var(--b-focus); }
+
+.btn.secondary { --b-bg: var(--pico-secondary-background); --b-border: var(--pico-secondary-background); --b-color: var(--pico-secondary-inverse); --b-focus: var(--pico-secondary-focus); }
+.btn.secondary:is(:hover, :active, :focus-visible) { --b-bg: var(--pico-secondary-hover-background); --b-border: var(--pico-secondary-hover-background); }
+
+.btn.outline { --b-bg: transparent; --b-color: var(--pico-primary); --b-border: var(--pico-primary); }
+.btn.outline:is(:hover, :active, :focus-visible) { --b-bg: transparent; --b-color: var(--pico-primary-hover); --b-border: var(--pico-primary-hover); }
+.btn.outline.secondary { --b-color: var(--pico-secondary); --b-border: var(--pico-secondary); }
+.btn.outline.secondary:is(:hover, :active, :focus-visible) { --b-color: var(--pico-secondary-hover); --b-border: var(--pico-secondary-hover); }
+
+.btn.valid { --b-bg: transparent; --b-color: var(--pico-ins-color); --b-border: var(--pico-form-element-valid-active-border-color); --b-focus: color-mix(in srgb, var(--pico-ins-color) 35%, transparent); }
+.btn.valid:is(:hover, :active, :focus-visible) { --b-bg: color-mix(in srgb, var(--pico-ins-color) 10%, transparent); --b-border: var(--pico-ins-color); }
+
+.btn.danger { --b-bg: var(--pico-form-element-invalid-active-border-color); --b-border: var(--b-bg); --b-color: #fff; --b-focus: color-mix(in srgb, var(--pico-del-color) 40%, transparent); }
+.btn.danger:is(:hover, :active, :focus-visible) { --b-bg: color-mix(in srgb, var(--pico-form-element-invalid-active-border-color) 85%, #000); }
+
+.btn-sm {
+  --pico-form-element-spacing-vertical: 0.375rem;
+  --pico-form-element-spacing-horizontal: 0.75rem;
+  font-size: 0.875rem;
+}
+
+/* ===================== Tooltip (Pico components/tooltip) ===================== */
+:where([data-tooltip]) { position: relative; }
+[data-tooltip]:not(a, button, input, kbd) { border-bottom: 1px dotted; cursor: help; }
+
+@media (hover: hover) and (pointer: fine) {
+  [data-tooltip]::before,
+  [data-tooltip]::after {
+    display: block;
+    z-index: 99;
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translate(-50%, -0.25rem);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--pico-transition), transform var(--pico-transition);
+  }
+  [data-tooltip]::before {
+    padding: 0.25rem 0.5rem;
+    border-radius: var(--pico-border-radius);
+    background: var(--pico-tooltip-background-color);
+    color: var(--pico-tooltip-color);
+    content: attr(data-tooltip);
+    font-family: var(--pico-font-family-sans-serif);
+    font-size: 0.8125rem;
+    font-weight: 400;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+  [data-tooltip]::after {
+    transform: translate(-50%, 0);
+    border-top: 0.3rem solid var(--pico-tooltip-background-color);
+    border-right: 0.3rem solid transparent;
+    border-left: 0.3rem solid transparent;
+    content: "";
+  }
+  [data-tooltip][data-placement="bottom"]::before,
+  [data-tooltip][data-placement="bottom"]::after { top: 100%; bottom: auto; }
+  [data-tooltip][data-placement="bottom"]::before { transform: translate(-50%, 0.25rem); }
+  [data-tooltip][data-placement="bottom"]::after { transform: translate(-50%, -0.35rem); border-top-color: transparent; border-bottom: 0.3rem solid var(--pico-tooltip-background-color); }
+  [data-tooltip][data-placement="left"]::before,
+  [data-tooltip][data-placement="left"]::after { top: 50%; bottom: auto; left: auto; right: 100%; }
+  [data-tooltip][data-placement="left"]::before { transform: translate(-0.3rem, -50%); }
+  [data-tooltip][data-placement="left"]::after { transform: translate(0.3rem, -50%); border: 0.3rem solid transparent; border-left-color: var(--pico-tooltip-background-color); }
+  [data-tooltip]:is(:hover, :focus-visible)::before,
+  [data-tooltip]:is(:hover, :focus-visible)::after { opacity: 1; }
+}
+
+/* ===================== Bố cục ===================== */
+.app {
+  display: grid;
+  grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+/* ---------- Sidebar ---------- */
+.sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--sidebar-bg);
+  border-right: var(--pico-border-width) solid var(--pico-muted-border-color);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1.125rem 1rem 0.875rem;
+}
+
+.brand-logo {
+  display: grid;
+  place-items: center;
+  width: 2.375rem;
+  height: 2.375rem;
+  flex-shrink: 0;
+  border-radius: calc(var(--pico-border-radius) * 2);
+  background: linear-gradient(135deg, var(--ts), var(--node));
+  color: #fff;
+  font-weight: 800;
+  font-size: 0.875rem;
+  letter-spacing: 0.03rem;
+  box-shadow: var(--pico-box-shadow);
+}
+
+.brand-name { color: var(--pico-h1-color); font-weight: 700; line-height: 1.25; }
+.brand-sub { color: var(--pico-muted-color); font-size: 0.8125rem; }
+
+/* Ô tìm kiếm: Pico input[type=search] (bo tròn 5rem, icon kính lúp nền) */
+.search-wrap { position: relative; padding: 0.25rem 1rem 0.875rem; }
+
+#search {
+  width: 100%;
+  padding: 0.5625rem 2.75rem 0.5625rem calc(var(--pico-form-element-spacing-horizontal) + 1.75rem);
+  border: var(--pico-border-width) solid var(--pico-form-element-border-color);
+  border-radius: 5rem;
+  outline: none;
+  background: var(--pico-form-element-background-color) var(--pico-icon-search) no-repeat center left calc(var(--pico-form-element-spacing-horizontal) + 0.125rem) / 1rem auto;
+  color: var(--pico-form-element-color);
+  font-size: 0.9375rem;
+  appearance: none;
+  transition: background-color var(--pico-transition), border-color var(--pico-transition), box-shadow var(--pico-transition);
+}
+#search::placeholder { color: var(--pico-form-element-placeholder-color); opacity: 1; }
+#search::-webkit-search-cancel-button { display: none; }
+#search:focus {
+  border-color: var(--pico-primary-background);
+  background-color: var(--pico-form-element-active-background-color);
+  box-shadow: 0 0 0 0.0625rem var(--pico-primary-background), 0 0 0 0.25rem var(--pico-primary-focus);
+}
+
+.search-kbd {
+  position: absolute;
+  right: 1.75rem;
+  top: calc(50% - 0.3125rem);
+  transform: translateY(-50%);
+  cursor: pointer;
+}
+
+/* Tiến độ: Pico <progress> */
+.progress-box {
+  margin: 0 1rem 0.25rem;
+  padding: 0.75rem 0.875rem 0.875rem;
+  border: var(--pico-border-width) solid var(--pico-muted-border-color);
+  border-radius: var(--pico-border-radius);
+  background: var(--pico-background-color);
+}
+
+.progress-row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+  color: var(--pico-muted-color);
+  font-size: 0.8125rem;
+}
+.progress-row strong { font-weight: 600; }
+
+progress {
+  display: block;
+  width: 100%;
+  height: 0.5rem;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--pico-border-radius);
+  background-color: var(--pico-progress-background-color);
+  color: var(--pico-primary-background);
+  appearance: none;
+}
+progress::-webkit-progress-bar { border-radius: var(--pico-border-radius); background: none; }
+progress::-webkit-progress-value { background: linear-gradient(90deg, var(--ts), var(--node)); transition: inline-size 0.4s ease; }
+progress::-moz-progress-bar { background: linear-gradient(90deg, var(--ts), var(--node)); }
+
+/* Danh sách bài: mỗi phần là một accordion Pico (<details>) */
+.lesson-nav { flex: 1; overflow-y: auto; padding: 0.5rem 0.75rem 1rem; }
+
+.nav-part { margin-top: 0.5rem; }
+
+.nav-part > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.5rem;
+  border-radius: var(--pico-border-radius);
+  color: var(--pico-muted-color);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04rem;
+  text-transform: uppercase;
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+  transition: color var(--pico-transition);
+}
+.nav-part > summary::-webkit-details-marker { display: none; }
+.nav-part > summary::marker { content: ""; }
+.nav-part > summary:hover { color: var(--pico-accordion-active-summary-color); }
+.nav-part > summary::after {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+  transform: rotate(-90deg);
+  background-image: var(--pico-icon-chevron);
+  background-position: center;
+  background-size: 1rem auto;
+  content: "";
+  transition: transform var(--pico-transition);
+}
+.nav-part[open] > summary::after { transform: rotate(0); }
+.part-title { flex: 1; }
+
+.part-count {
+  padding: 0 0.4375rem;
+  border-radius: 1rem;
+  background: var(--pico-form-element-selected-background-color);
+  color: var(--pico-color);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.nav-list { margin: 0.125rem 0 0; padding: 0; list-style: none; }
+
+.nav-link {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  padding: 0.5rem 0.625rem;
+  border-radius: var(--pico-border-radius);
+  color: var(--pico-color);
+  font-size: 0.875rem;
+  line-height: 1.45;
+  text-decoration: none;
+  transition: background-color var(--pico-transition), color var(--pico-transition);
+}
+.nav-link:hover { background: var(--pico-dropdown-hover-background-color); color: var(--pico-h1-color); }
+.nav-link.active {
+  background: color-mix(in srgb, var(--pico-primary) 12%, transparent);
+  color: var(--pico-primary);
+  font-weight: 600;
+}
+
+.nav-check {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 0.0625rem;
+  border: 0.125rem solid var(--pico-form-element-border-color);
+  border-radius: 50%;
+  color: var(--pico-muted-color);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.nav-link.active .nav-check { border-color: var(--pico-primary); color: var(--pico-primary); }
+.nav-link.done .nav-check {
+  border-color: var(--pico-form-element-valid-active-border-color);
+  background: var(--pico-form-element-valid-active-border-color);
+  color: #fff;
+}
+.nav-link.done .nav-check::before { content: "✓"; }
+.nav-link:not(.done) .nav-check::before { content: attr(data-num); }
+
+.nav-text { display: flex; flex-direction: column; min-width: 0; }
+
+.nav-snippet {
+  margin-top: 0.1875rem;
+  overflow: hidden;
+  color: var(--pico-muted-color);
+  font-size: 0.75rem;
+  font-weight: 400;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.no-result { padding: 1.25rem 0.625rem; text-align: center; color: var(--pico-muted-color); font-size: 0.875rem; }
+
+/* Chân sidebar: Pico switch + nút outline */
+.sidebar-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border-top: var(--pico-border-width) solid var(--pico-muted-border-color);
+}
+
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  cursor: pointer;
+  user-select: none;
+}
+
+[type="checkbox"][role="switch"] {
+  --sw-bg: var(--pico-switch-background-color);
+  width: 2.25em;
+  height: 1.25em;
+  flex-shrink: 0;
+  border: 0.1875rem solid var(--sw-bg);
+  border-radius: 1.25em;
+  background-color: var(--sw-bg);
+  appearance: none;
+  cursor: pointer;
+  transition: background-color var(--pico-transition), border-color var(--pico-transition), box-shadow var(--pico-transition);
+}
+[type="checkbox"][role="switch"]::before {
+  display: block;
+  aspect-ratio: 1;
+  height: 100%;
+  border-radius: 50%;
+  background-color: var(--pico-switch-color);
+  content: "";
+  transition: margin 0.1s ease-in-out;
+}
+[type="checkbox"][role="switch"]:checked { --sw-bg: var(--pico-primary-background); }
+[type="checkbox"][role="switch"]:checked::before { margin-inline-start: calc(2.25em - 1.25em); }
+[type="checkbox"][role="switch"]:focus-visible { outline: none; box-shadow: 0 0 0 var(--pico-outline-width) var(--pico-primary-focus); }
+
+/* ---------- Vùng nội dung ---------- */
+.main { min-width: 0; outline: none; }
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  height: var(--topbar-h);
+  padding: 0 1.5rem;
+  border-bottom: var(--pico-border-width) solid var(--pico-muted-border-color);
+  background: color-mix(in srgb, var(--pico-background-color) 82%, transparent);
+  backdrop-filter: var(--pico-modal-overlay-backdrop-filter);
+  -webkit-backdrop-filter: var(--pico-modal-overlay-backdrop-filter);
+}
+
+.menu-btn { display: none; font-size: 1.125rem; line-height: 1; }
+
+/* Breadcrumb: Pico nav[aria-label=breadcrumb] với dấu ">" */
+.crumb { min-width: 0; }
+.crumb ol { display: flex; align-items: center; margin: 0; padding: 0; list-style: none; font-size: 0.875rem; min-width: 0; }
+.crumb li { color: var(--pico-muted-color); white-space: nowrap; }
+.crumb li + li::before { content: ">"; margin: 0 0.625rem; color: var(--pico-muted-color); }
+.crumb li:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--pico-h1-color); font-weight: 600; }
+
+.topbar-progress { margin-left: auto; color: var(--pico-muted-color); font-size: 0.8125rem; white-space: nowrap; }
+
+.lesson { max-width: var(--content-w); margin: 0 auto; padding: 2.5rem 2rem 4rem; }
+
+.lesson-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; color: var(--pico-muted-color); font-size: 0.8125rem; }
+
+.badge {
+  padding: 0.125rem 0.625rem;
+  border-radius: 1rem;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.badge-ts { background: var(--ts); }
+.badge-node { background: var(--node); }
+
+.done-chip {
+  padding: 0.125rem 0.625rem;
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--pico-ins-color) 14%, transparent);
+  color: var(--pico-ins-color);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.lesson-head h1 { margin: 0.875rem 0 0.75rem; font-size: clamp(1.75rem, 3vw, 2.25rem); letter-spacing: -0.02rem; }
+
+.lead { margin: 0 0 1.5rem; color: var(--pico-color); font-size: 1.125rem; line-height: 1.6; }
+
+/* Nội dung bài: nhịp chữ theo Pico (khoảng cách dọc 1rem, tiêu đề cách trên lớn hơn) */
+.lesson-body { line-height: 1.65; }
+.lesson-body h2 { margin: 2.625rem 0 1rem; scroll-margin-top: calc(var(--topbar-h) + 1rem); }
+.lesson-body p, .lesson-body ul, .lesson-body ol { margin: 0 0 var(--pico-typography-spacing-vertical); }
+.lesson-body li, .goals li { margin: 0.3125rem 0; }
+.lesson-body ul li, .goals ul li { list-style: square; }
+.lesson-body li::marker, .goals li::marker { color: var(--pico-muted-color); }
+
+/* ---------- Card (Pico <article>) ---------- */
+.card {
+  margin: 0 0 var(--pico-spacing);
+  padding: var(--card-pad-y) var(--card-pad-x);
+  border-radius: var(--pico-border-radius);
+  background: var(--pico-card-background-color);
+  box-shadow: var(--pico-box-shadow);
+}
+.card > header,
+.card > footer {
+  margin-left: calc(var(--card-pad-x) * -1);
+  margin-right: calc(var(--card-pad-x) * -1);
+  padding: calc(var(--card-pad-y) * 0.66) var(--card-pad-x);
+  background-color: var(--pico-card-sectioning-background-color);
+}
+.card > header {
+  margin-top: calc(var(--card-pad-y) * -1);
+  margin-bottom: var(--card-pad-y);
+  border-bottom: var(--pico-border-width) solid var(--pico-card-border-color);
+  border-radius: var(--pico-border-radius) var(--pico-border-radius) 0 0;
+}
+.card > footer {
+  margin-top: var(--card-pad-y);
+  margin-bottom: calc(var(--card-pad-y) * -1);
+  border-top: var(--pico-border-width) solid var(--pico-card-border-color);
+  border-radius: 0 0 var(--pico-border-radius) var(--pico-border-radius);
+}
+.card > header > :is(h2, h3, strong) { margin: 0; }
+
+.goals ul { margin: 0; padding-left: 1.25rem; }
+
+/* ---------- Ghi chú ---------- */
+.note {
+  --note: var(--pico-primary);
+  display: flex;
+  gap: 0.75rem;
+  margin: 1.5rem 0;
+  padding: 0.875rem 1rem;
+  border-left: 0.25rem solid var(--note);
+  border-radius: var(--pico-border-radius);
+  background: color-mix(in srgb, var(--note) 9%, transparent);
+}
+.note-warn { --note: var(--warn); }
+.note-icon { flex-shrink: 0; font-size: 1.125rem; line-height: 1.5; }
+.lesson-body .note p { margin: 0; }
+
+/* ---------- Bảng (Pico table, sọc) ---------- */
+.table-wrap { margin: 0 0 var(--pico-spacing); overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; border-spacing: 0; font-size: 0.9375rem; line-height: 1.5; }
+th, td {
+  padding: calc(var(--pico-spacing) / 2) var(--pico-spacing);
+  border-bottom: var(--pico-border-width) solid var(--pico-table-border-color);
+  text-align: left;
+  vertical-align: top;
+}
+thead th {
+  border-bottom-width: 0.1875rem;
+  color: var(--pico-h2-color);
+  font-weight: 600;
+  white-space: nowrap;
+}
+tbody tr:nth-child(odd) td { background-color: var(--pico-table-row-stripped-background-color); }
+
+/* ---------- Khối code ---------- */
+.code-block {
+  margin: 0 0 var(--pico-spacing);
+  overflow: hidden;
+  border: var(--pico-border-width) solid var(--code-border);
+  border-radius: var(--pico-border-radius);
+  background: var(--pico-code-background-color);
+}
+
+.code-head {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.4375rem 0.625rem 0.4375rem 0.875rem;
+  border-bottom: var(--pico-border-width) solid var(--code-border);
+  font-size: 0.8125rem;
+}
+
+.lang {
+  padding: 0.0625rem 0.4375rem;
+  border-radius: var(--pico-border-radius);
+  background: #6e7681;
+  color: #fff;
+  font-family: var(--pico-font-family-monospace);
+  font-size: 0.6875rem;
+  font-weight: 700;
+}
+.lang-ts { background: var(--ts); }
+.lang-js { background: #b59a00; }
+.lang-json { background: #8957e5; }
+.lang-bash { background: #3a8a5c; }
+.lang-env { background: #9a6b2f; }
+
+.code-title { overflow: hidden; color: var(--pico-muted-color); font-family: var(--pico-font-family-monospace); text-overflow: ellipsis; white-space: nowrap; }
+
+.copy-btn { margin-left: auto; --pico-form-element-spacing-vertical: 0.1875rem; --pico-form-element-spacing-horizontal: 0.625rem; font-size: 0.75rem; }
+.copy-btn.copied { --b-color: var(--pico-ins-color); --b-border: var(--pico-form-element-valid-active-border-color); }
+
+pre {
+  margin: 0;
+  padding: 1rem;
+  overflow-x: auto;
+  color: var(--tok-plain);
+  font-family: var(--pico-font-family-monospace);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  tab-size: 2;
+  font-variant-ligatures: none; /* hiện đúng ===, =>, != thay vì ký hiệu gộp */
+}
+pre code { font-family: inherit; }
+
+.tok-comment { color: var(--tok-comment); font-style: italic; }
+.tok-comment.tok-bad { color: var(--pico-del-color); }
+.tok-comment.tok-good { color: var(--pico-ins-color); }
+.tok-keyword { color: var(--tok-keyword); }
+.tok-control { color: var(--tok-control); }
+.tok-string { color: var(--tok-string); }
+.tok-number { color: var(--tok-number); }
+.tok-type, .tok-builtin { color: var(--tok-type); }
+.tok-func { color: var(--tok-func); }
+.tok-prop { color: var(--tok-prop); }
+.tok-literal { color: var(--tok-literal); }
+.tok-command { color: var(--tok-func); font-weight: 600; }
+.tok-flag { color: var(--tok-prop); }
+
+/* ---------- So sánh: tab dạng nhóm nút Pico (role=group) ---------- */
+.compare { margin: 2rem 0; }
+.compare-title { font-size: 1.0625rem; }
+
+.tabs {
+  display: inline-flex;
+  max-width: 100%;
+  margin-bottom: 1rem;
+  overflow-x: auto;
+  border-radius: var(--pico-border-radius);
+  vertical-align: middle;
+}
+
+.tab {
+  flex: 0 0 auto;
+  padding: 0.5rem 1.125rem;
+  border: var(--pico-border-width) solid var(--pico-form-element-border-color);
+  border-radius: 0;
+  background: var(--pico-form-element-background-color);
+  color: var(--pico-secondary);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--pico-transition), border-color var(--pico-transition), color var(--pico-transition), box-shadow var(--pico-transition);
+}
+.tab + .tab { margin-left: calc(var(--pico-border-width) * -1); }
+.tab:first-child { border-radius: var(--pico-border-radius) 0 0 var(--pico-border-radius); }
+.tab:last-child { border-radius: 0 var(--pico-border-radius) var(--pico-border-radius) 0; }
+.tab:hover { color: var(--pico-primary-hover); }
+.tab:focus-visible { position: relative; z-index: 2; outline: none; box-shadow: 0 0 0 var(--pico-outline-width) var(--pico-primary-focus); }
+.tab[aria-selected="true"] {
+  position: relative;
+  z-index: 1;
+  border-color: var(--pico-primary-background);
+  background: var(--pico-primary-background);
+  color: var(--pico-primary-inverse);
+}
+.tab-bad::before { content: "✗ "; color: var(--pico-del-color); }
+.tab-good::before { content: "✓ "; color: var(--pico-ins-color); }
+.tab-js::before { content: "JS "; color: #d7ba3a; font-family: var(--pico-font-family-monospace); font-size: 0.75rem; }
+.tab-ts::before { content: "TS "; color: #5aa7ff; font-family: var(--pico-font-family-monospace); font-size: 0.75rem; }
+.tab[aria-selected="true"]::before { color: inherit; }
+
+.tab-panel .code-block { margin-bottom: 0.75rem; }
+
+.tab-note {
+  --note: var(--pico-primary);
+  margin: 0;
+  padding: 0.625rem 0.875rem;
+  border-left: 0.1875rem solid var(--note);
+  border-radius: var(--pico-border-radius);
+  background: color-mix(in srgb, var(--note) 9%, transparent);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+.tab-note-bad { --note: var(--pico-del-color); }
+.tab-note-good { --note: var(--pico-ins-color); }
+
+/* ---------- Quiz: đáp án theo kiểu form element của Pico ---------- */
+.quiz { margin-top: 3rem; }
+
+.quiz-head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.quiz-head h2 { font-size: 1.25rem; }
+
+.quiz-score {
+  padding: 0.1875rem 0.75rem;
+  border-radius: 1rem;
+  background: var(--pico-form-element-selected-background-color);
+  color: var(--pico-h2-color);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.quiz-q { padding: 0.25rem 0 1.25rem; }
+.quiz-q + .quiz-q { padding-top: 1.25rem; border-top: var(--pico-border-width) dashed var(--pico-form-element-border-color); }
+
+.q-text { margin: 0 0 0.75rem; color: var(--pico-h2-color); font-weight: 600; line-height: 1.55; }
+.q-num { margin-right: 0.25rem; color: var(--pico-primary); }
+
+.options { display: grid; gap: 0.5rem; }
+
+.option {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.625rem 2.75rem 0.625rem var(--pico-form-element-spacing-horizontal);
+  border: var(--pico-border-width) solid var(--pico-form-element-border-color);
+  border-radius: var(--pico-border-radius);
+  background-color: var(--pico-form-element-background-color);
+  background-position: center right 0.875rem;
+  background-size: 1.125rem auto;
+  color: var(--pico-form-element-color);
+  line-height: 1.5;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--pico-transition), border-color var(--pico-transition), box-shadow var(--pico-transition), opacity var(--pico-transition);
+}
+.option:hover:not(:disabled) { border-color: var(--pico-primary-background); background-color: var(--pico-form-element-active-background-color); }
+.option:focus-visible { outline: none; border-color: var(--pico-primary-background); box-shadow: 0 0 0 var(--pico-outline-width) var(--pico-primary-focus); }
+.option:disabled { cursor: default; }
+
+.opt-key {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: var(--pico-border-radius);
+  background: var(--pico-form-element-selected-background-color);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.option.correct { border-color: var(--pico-form-element-valid-active-border-color); background-image: var(--pico-icon-valid); }
+.option.correct .opt-key { background: var(--pico-form-element-valid-active-border-color); color: #fff; }
+.option.wrong { border-color: var(--pico-form-element-invalid-active-border-color); background-image: var(--pico-icon-invalid); }
+.option.wrong .opt-key { background: var(--pico-form-element-invalid-active-border-color); color: #fff; }
+.option.dim { opacity: var(--pico-form-element-disabled-opacity); }
+
+.explain {
+  --note: var(--pico-ins-color);
+  margin-top: 0.625rem;
+  padding: 0.625rem 0.875rem;
+  border-left: 0.1875rem solid var(--note);
+  border-radius: var(--pico-border-radius);
+  background: color-mix(in srgb, var(--note) 10%, transparent);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  animation: fade-in 0.25s ease;
+}
+.explain.no { --note: var(--pico-del-color); }
+.explain-title { margin-right: 0.25rem; color: var(--note); font-weight: 700; font-variant-emoji: text; }
+
+.quiz-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.quiz-result { color: var(--pico-muted-color); font-size: 0.9375rem; }
+
+/* ---------- Cuối bài ---------- */
+.lesson-foot { margin-top: 2.25rem; }
+
+.complete-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.complete-box p { margin: 0; color: var(--pico-muted-color); font-size: 0.9375rem; }
+
+.pager { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem; }
+
+.pager a {
+  display: flex;
+  flex-direction: column;
+  padding: 0.875rem 1.125rem;
+  border: var(--pico-border-width) solid var(--pico-card-border-color);
+  border-radius: var(--pico-border-radius);
+  background: var(--pico-card-background-color);
+  box-shadow: var(--pico-box-shadow);
+  color: var(--pico-h2-color);
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color var(--pico-transition), color var(--pico-transition);
+}
+.pager a:hover { border-color: var(--pico-primary-background); color: var(--pico-primary); }
+.pager small { color: var(--pico-muted-color); font-size: 0.75rem; font-weight: 400; }
+.pager .next { grid-column: 2; text-align: right; }
+
+/* ---------- Modal (Pico <dialog>) ---------- */
+dialog {
+  display: flex;
+  z-index: 999;
+  position: fixed;
+  inset: 0;
+  align-items: center;
+  justify-content: center;
+  width: inherit;
+  min-width: 100%;
+  height: inherit;
+  min-height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background-color: var(--pico-modal-overlay-background-color);
+  backdrop-filter: var(--pico-modal-overlay-backdrop-filter);
+  -webkit-backdrop-filter: var(--pico-modal-overlay-backdrop-filter);
+  color: var(--pico-color);
+}
+dialog:not([open]) { display: none; }
+dialog::backdrop { background: transparent; }
+dialog > .card {
+  width: 100%;
+  max-width: 32rem;
+  max-height: calc(100vh - 2rem);
+  margin: 1rem;
+  overflow: auto;
+  animation: modal-in 0.2s ease-in-out;
+}
+dialog > .card > header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+dialog > .card > footer { display: flex; justify-content: flex-end; gap: 0.5rem; }
+dialog p { margin: 0; line-height: 1.6; }
+
+.modal-close {
+  width: 1rem;
+  height: 1rem;
+  order: 2;
+  padding: 0;
+  border: 0;
+  background: transparent var(--pico-icon-close) center / auto 1rem no-repeat;
+  opacity: 0.5;
+  cursor: pointer;
+  transition: opacity var(--pico-transition);
+}
+.modal-close:is(:hover, :focus-visible) { opacity: 1; }
+
+/* ---------- Toast (màu tooltip của Pico) ---------- */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 1.5rem;
+  z-index: 60;
+  max-width: calc(100% - 2rem);
+  padding: 0.625rem 1.125rem;
+  border-radius: var(--pico-border-radius);
+  background: var(--pico-tooltip-background-color);
+  box-shadow: var(--pico-box-shadow);
+  color: var(--pico-tooltip-color);
+  font-size: 0.9375rem;
+  opacity: 0;
+  transform: translate(-50%, 0.75rem);
+  pointer-events: none;
+  transition: opacity var(--pico-transition), transform var(--pico-transition);
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+.overlay { display: none; }
+
+@keyframes fade-in { from { opacity: 0; transform: translateY(-0.25rem); } to { opacity: 1; transform: none; } }
+@keyframes modal-in { from { opacity: 0; transform: translateY(-1.5rem); } to { opacity: 1; transform: none; } }
+
+/* ===================== Responsive (breakpoint lg = 1024px như Pico) ===================== */
+@media (max-width: 1023.98px) {
+  .app { grid-template-columns: minmax(0, 1fr); }
+
+  .sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    z-index: 50;
+    width: min(86vw, var(--sidebar-w));
+    transform: translateX(-100%);
+    visibility: hidden; /* đóng thì không lộ bóng đổ và không Tab vào được */
+    transition: transform 0.25s ease, visibility 0s linear 0.25s;
+  }
+  .sidebar.open {
+    transform: none;
+    visibility: visible;
+    box-shadow: var(--pico-box-shadow);
+    transition: transform 0.25s ease;
+  }
+
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: var(--pico-modal-overlay-background-color);
+    backdrop-filter: blur(0.125rem);
+  }
+  .overlay.show { display: block; }
+
+  .menu-btn { display: inline-flex; }
+  .topbar { padding: 0 1rem; }
+  .lesson { padding: 1.75rem 1rem 3rem; }
+}
+
+@media (max-width: 575.98px) {
+  :root { --card-pad-y: 1rem; --card-pad-x: 1rem; }
+  pre { font-size: 0.75rem; padding: 0.75rem; }
+  .crumb li:not(:last-child) { display: none; }
+  .crumb li + li::before { display: none; }
+  .topbar-progress { display: none; }
+  .pager { grid-template-columns: 1fr; }
+  .pager .next { grid-column: 1; }
+  .complete-box .btn { width: 100%; }
+  th, td { padding: 0.5rem 0.625rem; }
+}
+
+/* Pico utilities/reduce-motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#lesson">Bỏ qua tới nội dung</a>
+
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Danh sách bài học">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">TS</div>
+      <div>
+        <div class="brand-name">TypeScript &amp; Node.js</div>
+        <div class="brand-sub">Từ cơ bản đến thực chiến</div>
+      </div>
+    </div>
+
+    <div class="search-wrap" role="search">
+      <input id="search" type="search" placeholder="Tìm bài học, từ khóa…" autocomplete="off" aria-label="Tìm bài học hoặc từ khóa">
+      <kbd class="search-kbd" id="searchKbd" data-tooltip="Nhấn / để tìm nhanh" data-placement="bottom">/</kbd>
+    </div>
+
+    <section class="progress-box" aria-label="Tiến độ học">
+      <div class="progress-row"><span id="progressLabel">Tiến độ học</span><strong id="progressText">0/0</strong></div>
+      <progress id="progressBar" value="0" max="100" aria-labelledby="progressLabel">0%</progress>
+    </section>
+
+    <nav class="lesson-nav" id="lessonNav" aria-label="Bài học"></nav>
+
+    <footer class="sidebar-foot">
+      <label class="switch">
+        <input type="checkbox" role="switch" id="themeSwitch" checked>
+        Giao diện tối
+      </label>
+      <button class="btn outline secondary btn-sm" id="resetProgress" type="button" data-tooltip="Xóa mọi bài đã đánh dấu" data-placement="top">Đặt lại</button>
+    </footer>
+  </aside>
+
+  <div class="overlay" id="overlay"></div>
+
+  <main class="main" id="main">
+    <header class="topbar">
+      <button class="btn outline secondary btn-sm menu-btn" id="menuBtn" type="button" aria-label="Mở danh sách bài học" aria-controls="sidebar" aria-expanded="false">☰</button>
+      <nav class="crumb" id="crumb" aria-label="breadcrumb"></nav>
+      <div class="topbar-progress" id="topProgress"></div>
+    </header>
+    <article class="lesson" id="lesson" tabindex="-1"></article>
+  </main>
+</div>
+
+<dialog id="resetDialog" aria-labelledby="resetTitle">
+  <article class="card">
+    <header>
+      <button class="modal-close" type="button" aria-label="Đóng" data-close></button>
+      <h3 id="resetTitle">Đặt lại tiến độ học?</h3>
+    </header>
+    <p>Toàn bộ <strong id="resetCount">0</strong> bài đã đánh dấu hoàn thành sẽ bị xóa khỏi trình duyệt này. Thao tác này không hoàn tác được.</p>
+    <footer>
+      <button class="btn secondary" type="button" data-close>Hủy</button>
+      <button class="btn danger" type="button" id="resetConfirm">Xóa tiến độ</button>
+    </footer>
+  </article>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- ===================== NỘI DUNG BÀI HỌC ===================== -->
+<script>
+const P = text => ({ t: 'p', text });
+const H = text => ({ t: 'h', text });
+const UL = items => ({ t: 'ul', items });
+const OL = items => ({ t: 'ol', items });
+const NOTE = (kind, text) => ({ t: 'note', kind, text });
+const TABLE = (head, rows) => ({ t: 'table', head, rows });
+const trimCode = code => code.replace(/^\n/, '').replace(/\s+$/, '');
+const C = (lang, code, title = '') => ({ t: 'code', lang, title, code: trimCode(code) });
+const TAB = (label, kind, lang, code, note = '') => ({ label, kind, lang, code: trimCode(code), note });
+const COMPARE = (title, tabs) => ({ t: 'compare', title, tabs });
+const Q = (q, options, answer, explain) => ({ q, options, answer, explain });
+
+const PARTS = [
+  { id: 'ts', title: 'Phần 1 · TypeScript', short: 'TypeScript' },
+  { id: 'node', title: 'Phần 2 · Node.js + TypeScript', short: 'Node.js' },
+];
+
+const LESSONS = [
+/* ============================================================
+   PHẦN 1 - BÀI 1
+   ============================================================ */
+{
+  id: 'ts-basic-types',
+  part: 'ts',
+  title: 'Type Annotations & kiểu cơ bản',
+  time: 12,
+  keywords: 'annotation chú thích kiểu suy luận inference string number boolean array mảng tuple enum any unknown void never type erasure',
+  intro: 'TypeScript là JavaScript cộng thêm **hệ thống kiểu tĩnh**. Bạn ghi rõ dữ liệu thuộc kiểu gì, trình biên dịch `tsc` kiểm tra trước khi chạy, rồi xóa phần kiểu để ra JavaScript thường.',
+  goals: [
+    'Ghi kiểu cho biến, tham số và giá trị trả về',
+    'Phân biệt mảng, tuple và enum',
+    'Biết khi nào dùng `any`, `unknown`, `void`, `never`',
+  ],
+  blocks: [
+    H('TypeScript hoạt động thế nào?'),
+    P('Kiểu chỉ tồn tại lúc viết code và lúc biên dịch. Code chạy trên Node.js hay trình duyệt vẫn là JavaScript, không còn thông tin kiểu nào (gọi là **type erasure**). Vì vậy TypeScript bắt lỗi rất sớm, ngay trong editor, nhưng **không tự kiểm tra** dữ liệu đến từ bên ngoài lúc chạy (bài 4 sẽ xử lý chuyện này).'),
+    C('text', `
+app.ts  ──(tsc kiểm tra kiểu, báo lỗi)──>  app.js  ──(node / trình duyệt)──>  chạy
+                                           không còn kiểu nào
+`),
+    H('Chú thích kiểu (Type Annotation)'),
+    P('Cú pháp là `tên: kiểu`. Với biến có giá trị ban đầu, TypeScript tự **suy luận kiểu** (type inference) nên thường không cần ghi.'),
+    C('ts', `
+let username: string = "An";
+let age: number = 20;
+let isAdmin: boolean = false;
+
+// Suy luận kiểu: không ghi nhưng TS vẫn biết city là string
+let city = "Huế";
+// city = 123; // ❌ Type 'number' is not assignable to type 'string'.
+
+// Hàm: nên ghi kiểu cho tham số và giá trị trả về
+function add(a: number, b: number): number {
+  return a + b;
+}
+
+const total = add(2, 3); // total: number
+`, 'annotations.ts'),
+    UL([
+      '**Tham số hàm luôn cần kiểu**, vì TypeScript không đoán được người gọi sẽ truyền gì.',
+      'Biến cục bộ có giá trị ban đầu thì để TypeScript tự suy luận, code gọn hơn.',
+      'Di chuột lên tên biến trong VS Code để xem kiểu TypeScript đã suy luận.',
+    ]),
+    H('Mảng và Tuple'),
+    C('ts', `
+const scores: number[] = [9, 8, 7];
+const names: Array<string> = ["An", "Bình"]; // cách viết khác, giống hệt string[]
+
+// Tuple: số phần tử và kiểu của TỪNG VỊ TRÍ cố định
+const point: [number, number] = [10, 20];
+const entry: [string, number] = ["An", 9];
+// const wrong: [string, number] = [9, "An"]; // ❌ Type 'number' is not assignable to type 'string'.
+
+const [studentName, score] = entry; // studentName: string, score: number
+
+// Tuple hay dùng khi hàm trả về nhiều giá trị
+function minMax(values: number[]): [number, number] {
+  return [Math.min(...values), Math.max(...values)];
+}
+const [min, max] = minMax(scores);
+`, 'array-tuple.ts'),
+    UL([
+      '`number[]` và `Array<number>` hoàn toàn giống nhau, chọn một cách và dùng thống nhất.',
+      'Tuple khác mảng thường ở chỗ **mỗi vị trí có kiểu riêng**. `(string | number)[]` cho phép trộn lẫn bất kỳ thứ tự nào, còn `[string, number]` bắt buộc chuỗi trước, số sau.',
+    ]),
+    NOTE('warn', 'Tuple khi chạy vẫn là mảng JavaScript, nên `point.push(30)` vẫn được TypeScript cho phép. Muốn chặn hoàn toàn, khai báo `readonly [number, number]`.'),
+    H('Enum'),
+    C('ts', `
+enum Role {
+  Admin = "ADMIN",
+  User = "USER",
+}
+
+enum Direction {
+  Up,    // 0
+  Down,  // 1
+}
+
+function canDelete(role: Role): boolean {
+  return role === Role.Admin;
+}
+
+canDelete(Role.Admin); // true
+console.log(Direction.Down); // 1
+
+// Cách hiện đại hay dùng thay enum: union các chuỗi
+type Status = "pending" | "done";
+const s: Status = "done";
+`, 'enum.ts'),
+    UL([
+      '**Enum số** tự đánh số từ 0. **Enum chuỗi** dễ đọc hơn khi log hoặc lưu vào cơ sở dữ liệu.',
+      'Enum là một trong số ít tính năng TypeScript **sinh ra code JavaScript thật** (một object).',
+    ]),
+    NOTE('tip', 'Nhiều dự án dùng **union chuỗi** (`"admin" | "user"`) thay cho enum: không sinh thêm code, gợi ý trong editor vẫn đầy đủ, và chạy được khi Node.js chạy thẳng file `.ts` ở chế độ chỉ xóa kiểu (chế độ này không hỗ trợ `enum`).'),
+    H('any, unknown, void, never'),
+    C('ts', `
+let a: any = 1;
+a.foo.bar(); // TS không kiểm tra gì, chạy mới văng lỗi
+
+let u: unknown = JSON.parse('{"x": 1}');
+// u.x; // ❌ 'u' is of type 'unknown'.
+if (typeof u === "object" && u !== null && "x" in u) {
+  console.log(u.x); // ✅ đã kiểm tra nên được dùng
+}
+
+function log(message: string): void {
+  console.log(message); // không trả về gì
+}
+
+function fail(message: string): never {
+  throw new Error(message); // không bao giờ kết thúc bình thường
+}
+`, 'special-types.ts'),
+    TABLE(['Kiểu', 'Ý nghĩa', 'Dùng khi'], [
+      ['`any`', 'Tắt hoàn toàn kiểm tra kiểu', 'Tránh dùng. Chỉ tạm thời khi chuyển dần code JS cũ'],
+      ['`unknown`', 'Chưa biết kiểu, **bắt buộc kiểm tra** trước khi dùng', 'Dữ liệu từ bên ngoài: `JSON.parse`, API, input'],
+      ['`void`', 'Hàm không trả về giá trị', 'Hàm chỉ thực hiện hành động: log, ghi file'],
+      ['`never`', 'Không bao giờ có giá trị', 'Hàm luôn ném lỗi, nhánh code không thể xảy ra'],
+    ]),
+    COMPARE('So sánh: JavaScript thường vs TypeScript', [
+      TAB('JavaScript', 'js', 'js', `
+function total(price, qty) {
+  return price * qty;
+}
+
+total("100", 2); // 200, JS tự ép chuỗi thành số, may mắn đúng
+total(100);      // NaN, không ai cảnh báo
+`, 'JavaScript chỉ lộ vấn đề khi chạy, và nhiều khi không báo lỗi mà âm thầm trả kết quả sai như `NaN`.'),
+      TAB('TypeScript', 'ts', 'ts', `
+function total(price: number, qty: number): number {
+  return price * qty;
+}
+
+total("100", 2); // ❌ Argument of type 'string' is not assignable to parameter of type 'number'.
+total(100);      // ❌ Expected 2 arguments, but got 1.
+`, 'TypeScript báo cả hai lỗi ngay trong editor, trước khi chương trình được chạy.'),
+    ]),
+  ],
+  quiz: [
+    Q('Đoạn code `let x = 5; x = "năm";` trong TypeScript sẽ thế nào?', [
+      'Chạy bình thường, `x` đổi thành chuỗi',
+      'Lỗi biên dịch, vì `x` đã được suy luận là `number`',
+      '`x` tự động trở thành kiểu `any`',
+      'Chỉ lỗi khi chạy chương trình',
+    ], 1, 'Giá trị ban đầu là `5` nên TypeScript suy luận `x: number`. Gán chuỗi sau đó là lỗi kiểu, được báo ngay lúc biên dịch.'),
+    Q('Kiểu nào mô tả chính xác nhất giá trị `["An", 20]`, khi vị trí 0 luôn là tên và vị trí 1 luôn là tuổi?', [
+      '`string[]`',
+      '`(string | number)[]`',
+      '`[string, number]`',
+      '`Array<any>`',
+    ], 2, 'Tuple `[string, number]` cố định số phần tử và kiểu từng vị trí. `(string | number)[]` vẫn chấp nhận `[20, "An"]` hay `[1, 2, 3]`, nên lỏng hơn.'),
+    Q('Khác biệt chính giữa `unknown` và `any` là gì?', [
+      'Không có khác biệt, chỉ là hai tên gọi',
+      '`unknown` buộc bạn kiểm tra kiểu trước khi dùng, còn `any` tắt mọi kiểm tra',
+      '`any` an toàn hơn `unknown`',
+      '`unknown` chỉ dùng được cho chuỗi',
+    ], 1, 'Cả hai đều nhận mọi giá trị. Nhưng với `unknown`, bạn phải thu hẹp kiểu (ví dụ `typeof x === "string"`) rồi mới dùng được. Vì vậy `unknown` là lựa chọn an toàn cho dữ liệu chưa rõ nguồn gốc.'),
+  ],
+},
+
+/* ============================================================
+   PHẦN 1 - BÀI 2
+   ============================================================ */
+{
+  id: 'ts-interface-type',
+  part: 'ts',
+  title: 'interface vs type, Union & Intersection',
+  time: 14,
+  keywords: 'interface type alias union intersection hợp giao | & extends readonly optional tùy chọn literal declaration merging',
+  intro: 'Khi dữ liệu là object, bạn cần mô tả **hình dạng** của nó. TypeScript có hai công cụ là `interface` và `type`, cùng hai cách kết hợp kiểu: **union** (`|`, một trong các kiểu) và **intersection** (`&`, tất cả cùng lúc).',
+  goals: [
+    'Mô tả object bằng `interface` và `type`',
+    'Biết khi nào chọn `interface`, khi nào chọn `type`',
+    'Dùng union, literal type và intersection đúng chỗ',
+  ],
+  blocks: [
+    H('interface: mô tả hình dạng object'),
+    C('ts', `
+interface User {
+  id: number;
+  name: string;
+  email?: string;            // dấu ? : thuộc tính tùy chọn
+  readonly createdAt: Date;  // chỉ đọc sau khi tạo
+}
+
+const u: User = { id: 1, name: "An", createdAt: new Date() };
+// u.createdAt = new Date(); // ❌ Cannot assign to 'createdAt' because it is a read-only property.
+
+// Kế thừa bằng extends
+interface Admin extends User {
+  permissions: string[];
+}
+
+const admin: Admin = { id: 2, name: "Bình", createdAt: new Date(), permissions: ["delete"] };
+`, 'interface.ts'),
+    UL([
+      '`email?: string` nghĩa là có thể thiếu. Khi đọc, kiểu của nó là `string | undefined`.',
+      '`readonly` chỉ chặn gán lại trong code TypeScript, không khóa object khi chạy.',
+    ]),
+    H('type: đặt tên cho bất kỳ kiểu nào'),
+    C('ts', `
+type ID = number | string;               // union: interface không làm được
+type Point = { x: number; y: number };   // object, giống interface
+type Pair = [string, number];            // tuple
+type Handler = (event: string) => void;  // kiểu của một hàm
+
+const id: ID = "abc-123";
+const onClick: Handler = (event) => console.log(event);
+`, 'type-alias.ts'),
+    TABLE(['', '`interface`', '`type`'], [
+      ['Mô tả object', '✓', '✓'],
+      ['Mở rộng', '`extends`', 'Dùng `&` (intersection)'],
+      ['Union, tuple, kiểu hàm, kiểu nguyên thủy', '✗', '✓'],
+      ['Khai báo trùng tên để gộp lại', '✓ (declaration merging)', '✗ Báo lỗi trùng tên'],
+      ['`class ... implements`', '✓', '✓ (nếu là kiểu object)'],
+    ]),
+    NOTE('tip', 'Quy tắc dễ nhớ: dùng `interface` cho **hình dạng object** và những gì class sẽ `implements`. Dùng `type` cho **union, tuple, kiểu hàm** và khi kết hợp nhiều kiểu. Quan trọng nhất là thống nhất trong cả dự án.'),
+    P('Declaration merging là khi hai `interface` cùng tên tự gộp thành một. Thư viện hay dùng tính năng này để cho phép bạn bổ sung thuộc tính, ví dụ thêm `user` vào `Request` của Express.'),
+    C('ts', `
+interface Config { port: number }
+interface Config { host: string } // gộp với khai báo bên trên
+
+const config: Config = { port: 3000, host: "localhost" };
+`, 'merging.ts'),
+    H('Union: "một trong các kiểu"'),
+    C('ts', `
+type Status = "idle" | "loading" | "success" | "error"; // literal type
+
+function setStatus(status: Status) {
+  console.log("Trạng thái:", status);
+}
+setStatus("loading"); // ✅
+// setStatus("done"); // ❌ Argument of type '"done"' is not assignable to parameter of type 'Status'.
+
+function formatId(id: number | string): string {
+  // id.toUpperCase(); // ❌ Property 'toUpperCase' does not exist on type 'string | number'.
+  return typeof id === "string" ? id.toUpperCase() : id.toFixed(0);
+}
+`, 'union.ts'),
+    UL([
+      '**Literal type** như `"idle"` chỉ chấp nhận đúng giá trị đó. Gộp nhiều literal bằng `|` tạo ra danh sách giá trị hợp lệ, editor còn gợi ý sẵn.',
+      'Với union, bạn chỉ dùng được thứ mà **mọi kiểu trong union đều có**. Muốn dùng `toUpperCase` phải thu hẹp về `string` trước (bài 4).',
+    ]),
+    H('Intersection: "tất cả cùng lúc"'),
+    C('ts', `
+type HasId = { id: number };
+type HasTimestamps = { createdAt: Date; updatedAt: Date };
+
+type Product = HasId & HasTimestamps & { name: string; price: number };
+
+const p: Product = {
+  id: 1,
+  name: "Áo thun",
+  price: 200000,
+  createdAt: new Date(),
+  updatedAt: new Date(),
+};
+`, 'intersection.ts'),
+    UL([
+      '`A & B` phải có **đủ** thuộc tính của cả `A` lẫn `B`. Rất tiện để ghép các khối dùng chung như `HasId`, `HasTimestamps`.',
+      'Giao hai kiểu mâu thuẫn như `string & number` cho ra `never`, vì không giá trị nào vừa là chuỗi vừa là số.',
+    ]),
+    COMPARE('So sánh: string thường vs union literal', [
+      TAB('Sai: dùng string', 'bad', 'ts', `
+function setStatus(status: string) {
+  // ...
+}
+
+setStatus("sucess"); // gõ nhầm "success" nhưng TS vẫn cho qua
+setStatus("Success"); // sai chữ hoa, cũng cho qua
+`, 'Mọi chuỗi đều hợp lệ, nên lỗi gõ nhầm chỉ lộ ra khi chạy, thậm chí lúc đã lên production.'),
+      TAB('Đúng: union literal', 'good', 'ts', `
+type Status = "idle" | "loading" | "success" | "error";
+
+function setStatus(status: Status) {
+  // ...
+}
+
+setStatus("sucess"); // ❌ Argument of type '"sucess"' is not assignable to parameter of type 'Status'.
+`, 'TypeScript bắt lỗi gõ nhầm ngay lập tức, và editor gợi ý đúng 4 giá trị hợp lệ khi bạn gõ dấu ngoặc kép.'),
+    ]),
+    COMPARE('Cùng một kiểu, viết bằng interface và type', [
+      TAB('interface', 'neutral', 'ts', `
+interface Animal {
+  name: string;
+}
+
+interface Dog extends Animal {
+  bark(): void;
+}
+`, 'Dùng `extends` để kế thừa. Thông báo lỗi thường gọn và dễ đọc hơn.'),
+      TAB('type', 'neutral', 'ts', `
+type Animal = {
+  name: string;
+};
+
+type Dog = Animal & {
+  bark(): void;
+};
+`, 'Dùng `&` để ghép. Kết quả có cùng hình dạng với bản `interface`.'),
+    ]),
+  ],
+  quiz: [
+    Q('Với `type A = { a: number }` và `type B = { b: string }`, giá trị nào hợp lệ cho kiểu `A & B`?', [
+      '`{ a: 1 }`',
+      '`{ b: "x" }`',
+      '`{ a: 1, b: "x" }`',
+      '`{}`',
+    ], 2, 'Intersection yêu cầu có **đủ** thuộc tính của cả hai kiểu, nên phải có cả `a` lẫn `b`.'),
+    Q('Việc nào chỉ `type` làm được, còn `interface` thì không?', [
+      'Kế thừa từ một kiểu khác',
+      'Khai báo union như `"admin" | "user"`',
+      'Khai báo thuộc tính tùy chọn bằng `?`',
+      'Khai báo thuộc tính `readonly`',
+    ], 1, '`interface` chỉ mô tả hình dạng object. Union, tuple và đặt tên cho kiểu nguyên thủy phải dùng `type`.'),
+    Q('Với `function f(id: number | string)`, gọi trực tiếp `id.toFixed(2)` trong thân hàm sẽ thế nào?', [
+      'Chạy bình thường',
+      'Lỗi biên dịch, vì `string` không có `toFixed`',
+      'TypeScript tự đổi `id` thành số',
+      'Chỉ cảnh báo, không phải lỗi',
+    ], 1, 'Với union, chỉ dùng được những gì mọi thành viên đều có. Phải thu hẹp trước, ví dụ `if (typeof id === "number") id.toFixed(2)`.'),
+  ],
+},
+
+/* ============================================================
+   PHẦN 1 - BÀI 3
+   ============================================================ */
+{
+  id: 'ts-generics',
+  part: 'ts',
+  title: 'Generics & Utility Types',
+  time: 15,
+  keywords: 'generic generics <T> tham số kiểu constraint extends keyof Partial Pick Omit Record Required Readonly ReturnType Awaited utility',
+  intro: '**Generic** là "tham số cho kiểu": viết một hàm hoặc một kiểu dùng được cho nhiều kiểu dữ liệu mà vẫn giữ đầy đủ thông tin kiểu. **Utility Types** là các generic có sẵn giúp biến đổi kiểu, như làm mọi trường thành tùy chọn hay bỏ bớt trường.',
+  goals: [
+    'Viết hàm và interface generic với `<T>`',
+    'Giới hạn generic bằng `extends` và `keyof`',
+    'Dùng `Partial`, `Pick`, `Omit`, `Record` trong tình huống thật',
+  ],
+  blocks: [
+    H('Vì sao cần generic?'),
+    C('ts', `
+// Không có generic: phải dùng any, mất hết thông tin kiểu
+function firstAny(arr: any[]): any {
+  return arr[0];
+}
+const a = firstAny([1, 2, 3]); // a: any
+
+// Có generic: T được "điền" tự động khi gọi hàm
+function first<T>(arr: T[]): T | undefined {
+  return arr[0];
+}
+const n = first([1, 2, 3]);       // n: number | undefined
+const s = first(["a", "b"]);      // s: string | undefined
+const b = first<boolean>([true]); // ghi rõ T nếu muốn
+`, 'generic-function.ts'),
+    P('Hãy nghĩ `T` giống một tham số của hàm, nhưng là tham số cho **kiểu**. Khi gọi `first([1, 2, 3])`, TypeScript thấy mảng số nên tự hiểu `T = number`.'),
+    H('Generic interface: một khuôn cho nhiều kiểu dữ liệu'),
+    C('ts', `
+interface ApiResponse<T> {
+  data: T;
+  error: string | null;
+}
+
+interface User {
+  id: number;
+  name: string;
+}
+
+const userRes: ApiResponse<User> = {
+  data: { id: 1, name: "An" },
+  error: null,
+};
+
+const listRes: ApiResponse<User[]> = {
+  data: [{ id: 1, name: "An" }],
+  error: null,
+};
+`, 'api-response.ts'),
+    H('Ràng buộc generic: extends và keyof'),
+    C('ts', `
+// T phải có thuộc tính length
+function longest<T extends { length: number }>(a: T, b: T): T {
+  return a.length >= b.length ? a : b;
+}
+longest("hello", "hi");  // "hello"
+longest([1, 2], [1]);    // [1, 2]
+// longest(10, 20);      // ❌ Argument of type 'number' is not assignable to parameter of type '{ length: number; }'.
+
+// K phải là một key có thật của T
+function getProp<T, K extends keyof T>(obj: T, key: K): T[K] {
+  return obj[key];
+}
+const user = { id: 1, name: "An" };
+const userName = getProp(user, "name"); // userName: string
+// getProp(user, "age");                // ❌ Argument of type '"age"' is not assignable to parameter of type '"id" | "name"'.
+`, 'constraints.ts'),
+    UL([
+      '`T extends X` nghĩa là "T có thể là gì cũng được, miễn là có đủ những gì X yêu cầu".',
+      '`keyof T` là union tất cả tên key của `T`. Ở đây là `"id" | "name"`.',
+      '`T[K]` là kiểu của thuộc tính `K` trong `T`, nên `getProp(user, "name")` trả về đúng `string`.',
+    ]),
+    H('Utility Types phổ biến'),
+    C('ts', `
+interface Todo {
+  id: number;
+  title: string;
+  done: boolean;
+  createdAt: Date;
+}
+
+type TodoUpdate = Partial<Todo>;               // mọi trường thành tùy chọn
+type TodoPreview = Pick<Todo, "id" | "title">; // chỉ giữ vài trường
+type NewTodo = Omit<Todo, "id" | "createdAt">; // bỏ vài trường
+type TodoById = Record<number, Todo>;          // object: key là number, value là Todo
+
+function updateTodo(todo: Todo, changes: TodoUpdate): Todo {
+  return { ...todo, ...changes };
+}
+
+const input: NewTodo = { title: "Học TypeScript", done: false };
+const preview: TodoPreview = { id: 1, title: "Học TypeScript" };
+const groups: Record<"done" | "pending", Todo[]> = { done: [], pending: [] };
+`, 'utility-types.ts'),
+    TABLE(['Utility', 'Kết quả', 'Ví dụ dùng'], [
+      ['`Partial<T>`', 'Mọi trường thành tùy chọn', 'Dữ liệu cập nhật (PATCH) chỉ gửi vài trường'],
+      ['`Required<T>`', 'Mọi trường thành bắt buộc', 'Cấu hình sau khi đã điền giá trị mặc định'],
+      ['`Readonly<T>`', 'Mọi trường thành chỉ đọc', 'State không được sửa trực tiếp'],
+      ['`Pick<T, K>`', 'Chỉ giữ các trường `K`', 'Dữ liệu hiển thị dạng thẻ, danh sách'],
+      ['`Omit<T, K>`', 'Bỏ các trường `K`', 'Dữ liệu tạo mới: bỏ `id`, bỏ `password` khi trả về'],
+      ['`Record<K, V>`', 'Object có key kiểu `K`, value kiểu `V`', 'Bảng tra cứu, gom nhóm'],
+      ['`ReturnType<F>`', 'Kiểu trả về của hàm `F`', 'Lấy kiểu từ hàm có sẵn, khỏi khai báo lại'],
+      ['`Awaited<T>`', 'Kiểu bên trong Promise', '`Awaited<Promise<User>>` là `User`'],
+    ]),
+    NOTE('tip', 'Utility types giúp **chỉ khai báo dữ liệu gốc một lần**. Khi thêm trường mới vào `Todo`, các kiểu `NewTodo`, `TodoUpdate` tự cập nhật theo, không phải sửa nhiều nơi.'),
+    COMPARE('So sánh: any vs generic', [
+      TAB('Sai: dùng any', 'bad', 'ts', `
+function wrap(value: any) {
+  return { value };
+}
+
+const w = wrap(42);
+w.value.toUpperCase(); // TS không báo gì, chạy thì TypeError
+`, 'Dữ liệu đi qua `any` mất hết thông tin kiểu. Lỗi chỉ hiện ra khi chạy.'),
+      TAB('Đúng: dùng generic', 'good', 'ts', `
+function wrap<T>(value: T) {
+  return { value };
+}
+
+const w = wrap(42);    // w: { value: number }
+w.value.toUpperCase(); // ❌ Property 'toUpperCase' does not exist on type 'number'.
+`, 'Generic giữ nguyên kiểu từ đầu vào tới đầu ra, nên TypeScript bắt được lỗi ngay.'),
+    ]),
+  ],
+  quiz: [
+    Q('Với `interface User { id: number; name: string; password: string }`, kiểu `Omit<User, "password">` là gì?', [
+      'Chỉ có trường `password`',
+      'Có `id` và `name`, không có `password`',
+      'Mọi trường thành tùy chọn',
+      'Lỗi, vì không được bỏ trường của interface',
+    ], 1, '`Omit<T, K>` tạo kiểu mới từ `T` sau khi bỏ các key `K`. Hay dùng để trả user về client mà không kèm mật khẩu.'),
+    Q('API cập nhật sản phẩm chỉ nhận **vài trường** người dùng muốn đổi. Utility type nào phù hợp nhất cho dữ liệu gửi lên?', [
+      '`Required<Product>`',
+      '`Readonly<Product>`',
+      '`Partial<Product>`',
+      '`Record<string, Product>`',
+    ], 2, '`Partial` biến mọi trường thành tùy chọn, nên `{ price: 150000 }` là một bản cập nhật hợp lệ.'),
+    Q('Với `function f<T extends { id: number }>(x: T)`, lời gọi `f({ name: "An" })` sẽ thế nào?', [
+      'Hợp lệ, vì `T` có thể là bất kỳ kiểu nào',
+      'Lỗi biên dịch, vì thiếu thuộc tính `id`',
+      'Hợp lệ, TypeScript tự thêm `id: 0`',
+      'Chỉ lỗi khi chạy',
+    ], 1, 'Ràng buộc `extends { id: number }` yêu cầu đối số phải có `id` kiểu số. Có thêm thuộc tính khác thì được, nhưng thiếu `id` là lỗi.'),
+  ],
+},
+
+/* ============================================================
+   PHẦN 1 - BÀI 4
+   ============================================================ */
+{
+  id: 'ts-narrowing',
+  part: 'ts',
+  title: 'Narrowing & Type Guards',
+  time: 14,
+  keywords: 'narrowing thu hẹp type guard typeof instanceof in is discriminated union never exhaustive as ép kiểu truthiness',
+  intro: 'Khi một biến có thể thuộc nhiều kiểu (union, `unknown`), bạn cần **thu hẹp** (narrowing) về một kiểu cụ thể trước khi dùng. TypeScript đọc các câu `if` của bạn và tự hiểu kiểu đã hẹp lại trong từng nhánh.',
+  goals: [
+    'Thu hẹp kiểu bằng `typeof`, `instanceof`, `in`',
+    'Tự viết type guard với `x is Kiểu`',
+    'Dùng discriminated union và kiểm tra đủ trường hợp bằng `never`',
+  ],
+  blocks: [
+    H('typeof: cho kiểu nguyên thủy'),
+    C('ts', `
+function format(value: string | number): string {
+  if (typeof value === "string") {
+    return value.trim();   // ở đây value: string
+  }
+  return value.toFixed(2); // ở đây value: number
+}
+`, 'typeof.ts'),
+    P('`typeof` trả về các chuỗi như `"string"`, `"number"`, `"boolean"`, `"undefined"`, `"object"`, `"function"`. Lưu ý: `typeof null` cũng là `"object"`, nên khi kiểm tra object luôn thêm `x !== null`.'),
+    H('instanceof: cho object tạo từ class'),
+    C('ts', `
+class NotFoundError extends Error {}
+
+function toStatus(err: unknown): number {
+  if (err instanceof NotFoundError) return 404;
+  if (err instanceof Error) {
+    console.error(err.message); // err: Error
+    return 500;
+  }
+  return 500;
+}
+`, 'instanceof.ts'),
+    H('in: kiểm tra object có thuộc tính hay không'),
+    C('ts', `
+type Fish = { swim(): void };
+type Bird = { fly(): void };
+
+function move(pet: Fish | Bird) {
+  if ("swim" in pet) {
+    pet.swim(); // pet: Fish
+  } else {
+    pet.fly();  // pet: Bird
+  }
+}
+`, 'in.ts'),
+    H('Truthiness: loại bỏ null và undefined'),
+    C('ts', `
+function greet(name?: string): string {
+  if (!name) {
+    return "Xin chào khách"; // name là undefined hoặc chuỗi rỗng
+  }
+  return \`Xin chào \${name.toUpperCase()}\`; // name: string
+}
+`, 'truthiness.ts'),
+    H('Type guard tự viết với "x is Kiểu"'),
+    C('ts', `
+interface User {
+  id: number;
+  name: string;
+}
+
+function isUser(x: unknown): x is User {
+  return (
+    typeof x === "object" && x !== null &&
+    "id" in x && typeof x.id === "number" &&
+    "name" in x && typeof x.name === "string"
+  );
+}
+
+const data: unknown = JSON.parse('{"id": 1, "name": "An"}');
+if (isUser(data)) {
+  console.log(data.name.toUpperCase()); // data: User
+}
+`, 'type-guard.ts'),
+    P('Kiểu trả về `x is User` báo cho TypeScript: "nếu hàm trả về `true` thì `x` là `User`". Hàm này kiểm tra **thật** lúc chạy, nên rất hợp để xác thực dữ liệu từ API hay file JSON.'),
+    H('Discriminated union & kiểm tra đủ trường hợp'),
+    C('ts', `
+type Shape =
+  | { kind: "circle"; radius: number }
+  | { kind: "square"; size: number };
+
+function area(shape: Shape): number {
+  switch (shape.kind) {
+    case "circle":
+      return Math.PI * shape.radius ** 2; // shape: kiểu circle
+    case "square":
+      return shape.size ** 2;             // shape: kiểu square
+    default: {
+      const unreachable: never = shape;   // thêm kind mới mà quên xử lý -> lỗi ở đây
+      return unreachable;
+    }
+  }
+}
+`, 'discriminated-union.ts'),
+    UL([
+      'Mỗi thành viên của union có chung một trường "nhãn" (`kind`) với giá trị literal khác nhau. Kiểm tra nhãn là TypeScript biết chính xác đang ở thành viên nào.',
+      'Nhánh `default` gán `shape` cho biến kiểu `never`. Nếu sau này thêm `{ kind: "triangle" }` mà quên viết `case`, TypeScript báo lỗi ngay chỗ này.',
+    ]),
+    TABLE(['Cách thu hẹp', 'Dùng cho', 'Ví dụ'], [
+      ['`typeof`', 'string, number, boolean, function...', '`typeof x === "string"`'],
+      ['`instanceof`', 'Object tạo từ class (Error, Date...)', '`err instanceof Error`'],
+      ['`in`', 'Phân biệt object theo thuộc tính', '`"swim" in pet`'],
+      ['So sánh `===`', 'Literal, null, undefined, nhãn của union', '`shape.kind === "circle"`'],
+      ['Type guard `x is T`', 'Logic kiểm tra phức tạp, tái sử dụng', '`isUser(data)`'],
+    ]),
+    COMPARE('So sánh: ép kiểu bằng as vs type guard', [
+      TAB('Sai: ép kiểu bằng as', 'bad', 'ts', `
+interface User { id: number; name: string }
+
+const text = '{"id": 1}';                  // thiếu name
+const data = JSON.parse(text) as User;     // "tin tôi đi, đây là User"
+console.log(data.name.toUpperCase());      // TS không báo, chạy: TypeError
+`, '`as` chỉ ra lệnh cho TypeScript tin bạn, **không kiểm tra gì cả**. Dữ liệu sai vẫn lọt qua và gây lỗi lúc chạy.'),
+      TAB('Đúng: dùng type guard', 'good', 'ts', `
+interface User { id: number; name: string }
+
+function isUser(x: unknown): x is User {
+  return typeof x === "object" && x !== null &&
+    "id" in x && typeof x.id === "number" &&
+    "name" in x && typeof x.name === "string";
+}
+
+const text = '{"id": 1}';
+const data: unknown = JSON.parse(text);
+if (isUser(data)) {
+  console.log(data.name.toUpperCase());
+} else {
+  console.error("Dữ liệu không hợp lệ");     // nhánh này chạy
+}
+`, 'Type guard kiểm tra thật lúc chạy. Dữ liệu sai rơi vào nhánh `else` để xử lý tử tế. Dự án lớn thường dùng thư viện như Zod cho việc này.'),
+    ]),
+  ],
+  quiz: [
+    Q('Muốn kiểm tra biến `err` có phải object tạo từ class `Error` hay không, dùng cách nào?', [
+      '`typeof err === "Error"`',
+      '`err instanceof Error`',
+      '`"Error" in err`',
+      '`err as Error`',
+    ], 1, '`instanceof` kiểm tra chuỗi prototype của object. `typeof` với object chỉ trả về `"object"`, còn `as` không kiểm tra gì cả.'),
+    Q('Vì sao type guard thường viết `typeof x === "object" && x !== null`?', [
+      'Vì `typeof null` cũng trả về `"object"`',
+      'Vì TypeScript bắt buộc cú pháp này',
+      'Để code chạy nhanh hơn',
+      'Vì `null` là một class',
+    ], 0, 'Đây là lỗi lịch sử của JavaScript: `typeof null === "object"`. Thiếu `x !== null` thì truy cập thuộc tính sẽ ném `TypeError`.'),
+    Q('Kiểu trả về `x is string` trong `function isString(x: unknown): x is string` có ý nghĩa gì?', [
+      'Hàm trả về một chuỗi',
+      'Hàm ép `x` thành chuỗi',
+      'Nếu hàm trả về `true`, TypeScript coi `x` là `string` trong nhánh đó',
+      'Hàm chỉ nhận đối số kiểu `string`',
+    ], 2, 'Đây là **type predicate**. Khi chạy, hàm vẫn trả về `boolean`. Ở góc nhìn TypeScript, kết quả `true` giúp thu hẹp kiểu của `x`.'),
+  ],
+},
+
+/* ============================================================
+   PHẦN 2 - BÀI 1
+   ============================================================ */
+{
+  id: 'node-architecture',
+  part: 'node',
+  title: 'Kiến trúc Node.js & hệ thống Module',
+  time: 15,
+  keywords: 'event loop vòng lặp sự kiện non-blocking không chặn I/O libuv V8 đơn luồng single thread microtask nextTick setImmediate module ESM CommonJS require import export cjs mjs',
+  intro: 'Node.js chạy JavaScript trên một luồng chính nhưng vẫn phục vụ hàng nghìn request cùng lúc. Bí quyết nằm ở **event loop** và **I/O không chặn**. Bài này cũng giải thích hai hệ module: **CommonJS** cũ và **ES Modules** hiện đại.',
+  goals: [
+    'Hiểu event loop và vì sao không được chặn luồng chính',
+    'Biết thứ tự chạy của nextTick, Promise, setTimeout, setImmediate',
+    'Phân biệt ESM và CommonJS, cách Node.js chọn loại module',
+  ],
+  blocks: [
+    H('Node.js gồm những gì?'),
+    UL([
+      '**V8**: engine chạy JavaScript (giống Chrome).',
+      '**libuv**: thư viện C lo phần I/O (file, mạng, DNS...), có event loop và một thread pool nhỏ.',
+      '**Thư viện chuẩn**: `fs`, `http`, `path`, `crypto`... viết bằng JS và C++.',
+    ]),
+    C('text', `
+Code JavaScript của bạn (1 luồng chính)
+        │  gọi readFile, query DB, gửi request...
+        ▼
+libuv giao việc cho hệ điều hành / thread pool   ← luồng chính KHÔNG đứng chờ
+        │  việc xong
+        ▼
+Hàng đợi callback ──► event loop đưa vào chạy khi luồng chính rảnh
+`),
+    P('Khi đọc một file 1 giây, Node.js không đứng chờ. Nó giao việc đọc cho hệ điều hành rồi tiếp tục xử lý request khác. Đọc xong, callback (hoặc Promise) mới được đưa vào chạy. Đó là **non-blocking I/O**.'),
+    H('Các pha của event loop'),
+    C('text', `
+   ┌─> timers ............ callback của setTimeout, setInterval
+   │   pending callbacks . một số callback I/O bị hoãn
+   │   poll .............. chờ và chạy callback I/O (đọc file, mạng)
+   │   check ............. callback của setImmediate
+   └── close callbacks ... ví dụ socket.on("close")
+
+Sau MỖI callback: chạy hết process.nextTick, rồi hết microtask (Promise)
+`),
+    C('js', `
+import { readFile } from "node:fs";
+
+console.log("1. Bắt đầu");
+
+setTimeout(() => console.log("timeout"), 0);
+setImmediate(() => console.log("immediate"));
+Promise.resolve().then(() => console.log("4. Promise"));
+process.nextTick(() => console.log("3. nextTick"));
+
+readFile(import.meta.filename, () => { // đọc chính file này (Node 20.11+)
+  setTimeout(() => console.log("7. timeout trong I/O"), 0);
+  setImmediate(() => console.log("6. immediate trong I/O"));
+  console.log("5. Đọc file xong");
+});
+
+console.log("2. Hết code đồng bộ");
+`, 'event-loop.mjs'),
+    C('text', `
+1. Bắt đầu
+2. Hết code đồng bộ
+3. nextTick
+4. Promise
+timeout            ┐ ba dòng này có thể đổi chỗ cho nhau,
+5. Đọc file xong   │ tùy tốc độ máy và tốc độ đọc file
+immediate          ┘ (một lần chạy thật trên Node 26 ra đúng thứ tự này)
+6. immediate trong I/O   ← trong callback I/O, setImmediate luôn chạy trước
+7. timeout trong I/O
+`, 'Kết quả'),
+    UL([
+      'Dòng 1 đến 4 luôn cố định: code đồng bộ chạy hết trước, rồi tới `process.nextTick`, rồi tới Promise.',
+      '`process.nextTick` chạy trước cả Promise. Dùng hạn chế, vì gọi liên tục sẽ khiến I/O không có cơ hội chạy.',
+      'Callback của timer, I/O và `setImmediate` (macrotask) chạy sau đó. Thứ tự giữa chúng ở file chính phụ thuộc thời điểm, **đừng viết code dựa vào nó**.',
+      'Có một điều chắc chắn: bên trong callback I/O, `setImmediate` luôn chạy trước `setTimeout(fn, 0)`, vì pha check nằm ngay sau pha poll.',
+    ]),
+    NOTE('warn', 'Event loop chỉ giúp với việc **chờ I/O**. Việc tính toán nặng (mã hóa ảnh, vòng lặp hàng tỉ lần) vẫn chặn luồng chính. Khi đó hãy dùng `worker_threads` hoặc tách ra dịch vụ khác.'),
+    COMPARE('So sánh: I/O chặn (blocking) vs không chặn (non-blocking)', [
+      TAB('Sai: readFileSync trong request', 'bad', 'js', `
+import { readFileSync } from "node:fs";
+import http from "node:http";
+
+http.createServer((req, res) => {
+  // Trong lúc đọc file, server KHÔNG nhận được request nào khác
+  const report = readFileSync("big-report.csv");
+  res.end(report);
+}).listen(3000);
+`, 'Mỗi request phải xếp hàng chờ request trước đọc xong file. 100 người dùng cùng lúc là 100 lần chờ nối tiếp nhau.'),
+      TAB('Đúng: dùng fs/promises', 'good', 'js', `
+import { readFile } from "node:fs/promises";
+import http from "node:http";
+
+http.createServer(async (req, res) => {
+  // Trong lúc chờ đọc file, event loop vẫn phục vụ request khác
+  const report = await readFile("big-report.csv");
+  res.end(report);
+}).listen(3000);
+`, '`await` chỉ tạm dừng hàm xử lý request này, server vẫn nhận request khác. Phần xử lý lỗi sẽ học ở bài 4. Các hàm `...Sync` chỉ nên dùng trong script chạy một lần, như đọc cấu hình lúc khởi động.'),
+    ]),
+    H('Hai hệ thống module: CommonJS và ESM'),
+    COMPARE('So sánh: CommonJS vs ES Modules', [
+      TAB('CommonJS (cũ)', 'neutral', 'js', `
+// math.cjs
+function add(a, b) {
+  return a + b;
+}
+module.exports = { add };
+
+// main.cjs
+const { add } = require("./math.cjs");
+console.log(add(2, 3)); // 5
+console.log(__dirname); // thư mục chứa file
+`, 'Hệ module gốc của Node.js. `require` nạp **đồng bộ** đúng lúc chạy tới dòng đó.'),
+      TAB('ES Modules (hiện đại)', 'good', 'js', `
+// math.mjs
+export function add(a, b) {
+  return a + b;
+}
+
+// main.mjs
+import { add } from "./math.mjs";
+console.log(add(2, 3));          // 5
+console.log(import.meta.dirname); // thư mục chứa file (Node 20.11+)
+
+const config = await import("./config.mjs"); // top-level await, import động
+`, 'Chuẩn chung của JavaScript, dùng được cả trên trình duyệt. Nên dùng cho mọi dự án mới.'),
+    ]),
+    TABLE(['', 'ES Modules', 'CommonJS'], [
+      ['Cú pháp', '`import` / `export`', '`require` / `module.exports`'],
+      ['Cách nạp', 'Phân tích trước khi chạy (tĩnh)', 'Khi chạy tới dòng `require` (động, đồng bộ)'],
+      ['`await` ở cấp cao nhất file', 'Có', 'Không'],
+      ['Đường dẫn file hiện tại', '`import.meta.dirname`, `import.meta.filename`', '`__dirname`, `__filename`'],
+      ['Import file trong dự án', 'Bắt buộc ghi đuôi: `./math.js`', 'Được bỏ đuôi: `./math`'],
+    ]),
+    H('Node.js chọn loại module thế nào?'),
+    UL([
+      'File `.mjs` luôn là ESM, file `.cjs` luôn là CommonJS.',
+      'File `.js` theo trường `"type"` trong `package.json` gần nhất: `"module"` là ESM, `"commonjs"` (hoặc không khai báo) là CommonJS. Node.js mới có thể tự nhận diện cú pháp, nhưng nên khai báo rõ ràng.',
+      'ESM `import` được gói CommonJS. Chiều ngược lại, `require()` một file ESM chỉ có ở Node.js mới (22.12+, 20.19+) và với file không dùng top-level await. Bản cũ hơn phải dùng `await import()`.',
+    ]),
+    C('json', `
+{
+  "name": "my-app",
+  "type": "module"
+}
+`, 'package.json'),
+  ],
+  quiz: [
+    Q('Đoạn code sau in ra theo thứ tự nào? `setTimeout(() => console.log("A"), 0); Promise.resolve().then(() => console.log("B")); console.log("C");`', [
+      'A, B, C',
+      'C, A, B',
+      'C, B, A',
+      'B, C, A',
+    ], 2, 'Code đồng bộ (`C`) chạy trước. Sau đó là microtask của Promise (`B`). Cuối cùng mới tới callback của timer (`A`).'),
+    Q('Vì sao không nên gọi `readFileSync` bên trong hàm xử lý request của server?', [
+      'Vì nó không đọc được file lớn',
+      'Vì nó chặn luồng chính, mọi request khác phải chờ',
+      'Vì nó chỉ chạy được trên Windows',
+      'Vì nó trả về Promise',
+    ], 1, 'Các hàm `...Sync` chặn event loop cho tới khi xong. Server Node.js chỉ có một luồng chính, nên trong lúc đó không phục vụ được ai khác.'),
+    Q('Dự án có `"type": "module"` trong `package.json`. File nào chắc chắn được chạy như CommonJS?', [
+      '`utils.js`',
+      '`utils.mjs`',
+      '`utils.cjs`',
+      '`utils.ts`',
+    ], 2, 'Đuôi `.cjs` luôn là CommonJS, bất kể `"type"`. Với `"type": "module"`, file `.js` là ESM, còn `.mjs` luôn là ESM.'),
+  ],
+},
+
+/* ============================================================
+   PHẦN 2 - BÀI 2
+   ============================================================ */
+{
+  id: 'node-fs-path-env',
+  part: 'node',
+  title: 'fs/promises, path & biến môi trường',
+  time: 13,
+  keywords: 'fs fs/promises readFile writeFile mkdir readdir stat ENOENT path join resolve basename extname dirname process.env env dotenv --env-file biến môi trường cấu hình config',
+  intro: 'Ba công cụ dùng hằng ngày khi viết ứng dụng Node.js: `fs/promises` để đọc ghi file, `path` để xử lý đường dẫn đúng trên mọi hệ điều hành, và **biến môi trường** để tách cấu hình, mật khẩu ra khỏi code.',
+  goals: [
+    'Đọc, ghi file và thư mục bằng `fs/promises` với async/await',
+    'Ghép và phân tích đường dẫn bằng `path`',
+    'Đọc và kiểm tra biến môi trường an toàn với TypeScript',
+  ],
+  blocks: [
+    H('Đọc và ghi file với fs/promises'),
+    C('ts', `
+import { mkdir, readFile, readdir, stat, writeFile } from "node:fs/promises";
+import path from "node:path";
+
+const dataDir = path.join(import.meta.dirname, "data");
+const notesFile = path.join(dataDir, "notes.json");
+
+await mkdir(dataDir, { recursive: true }); // đã có thư mục thì không lỗi
+
+const notes = [{ id: 1, text: "Học Node.js" }];
+await writeFile(notesFile, JSON.stringify(notes, null, 2), "utf8");
+
+const loaded: unknown = JSON.parse(await readFile(notesFile, "utf8"));
+console.log(loaded); // [ { id: 1, text: 'Học Node.js' } ]
+
+for (const name of await readdir(dataDir)) {
+  const info = await stat(path.join(dataDir, name));
+  console.log(name, info.size, "bytes");
+}
+`, 'files.ts'),
+    UL([
+      'Tiền tố `node:` (như `node:fs/promises`) cho biết đây là module có sẵn của Node.js, tránh nhầm với gói npm trùng tên.',
+      'Luôn truyền `"utf8"` khi đọc file văn bản. Không truyền thì kết quả là `Buffer` (dữ liệu nhị phân).',
+      '`import.meta.dirname` có từ Node 20.11. Bản cũ hơn dùng `path.dirname(fileURLToPath(import.meta.url))`.',
+    ]),
+    H('Xử lý file chưa tồn tại'),
+    C('ts', `
+import { readFile } from "node:fs/promises";
+
+async function readJson<T>(file: string, fallback: T): Promise<T> {
+  try {
+    return JSON.parse(await readFile(file, "utf8")) as T;
+  } catch (err) {
+    if (err instanceof Error && "code" in err && err.code === "ENOENT") {
+      return fallback; // file chưa có: dùng giá trị mặc định
+    }
+    throw err; // lỗi khác (JSON hỏng, không có quyền đọc): báo tiếp
+  }
+}
+
+const settings = await readJson("settings.json", { theme: "dark" });
+`, 'read-json.ts'),
+    P('Lỗi của `fs` có thuộc tính `code`: `ENOENT` (không tồn tại), `EACCES` (không có quyền), `EISDIR` (là thư mục)... Chỉ bỏ qua đúng lỗi mình dự tính, các lỗi khác phải ném tiếp để không che giấu sự cố.'),
+    NOTE('warn', 'Ép kiểu `as T` không kiểm tra dữ liệu (xem bài 4 phần TypeScript). Với file do người dùng hoặc hệ thống khác tạo ra, hãy kiểm tra bằng type guard hoặc thư viện như Zod.'),
+    H('Module path'),
+    C('ts', `
+import path from "node:path";
+
+path.join("src", "routes", "user.ts");   // "src/routes/user.ts" (Windows dùng dấu gạch ngược)
+path.join("/app/", "/data/", "a.json");  // "/app/data/a.json": tự bỏ dấu / thừa
+path.resolve("data", "a.json");          // đường dẫn tuyệt đối, tính từ thư mục đang chạy
+path.basename("/app/data/report.csv");   // "report.csv"
+path.extname("report.csv");              // ".csv"
+path.dirname("/app/data/report.csv");    // "/app/data"
+`, 'paths.ts'),
+    UL([
+      '`path.join` ghép các đoạn và dùng đúng dấu phân cách của hệ điều hành.',
+      '`path.resolve` trả về đường dẫn **tuyệt đối**. Đường dẫn tương đối được tính từ `process.cwd()`, tức thư mục nơi bạn gõ lệnh, **không phải** thư mục chứa file code.',
+      'Muốn tính từ thư mục chứa file code, dùng `path.join(import.meta.dirname, ...)`.',
+    ]),
+    NOTE('warn', 'Không ghép thẳng tên file người dùng gửi lên vào đường dẫn: `path.join(uploadDir, "../../.env")` sẽ thoát ra khỏi thư mục cho phép. Hãy dùng `path.basename(fileName)` hoặc kiểm tra kết quả `path.resolve(...)` vẫn bắt đầu bằng thư mục cho phép.'),
+    H('Biến môi trường'),
+    P('Cấu hình thay đổi theo môi trường (cổng, địa chỉ cơ sở dữ liệu, khóa API) nên đặt trong biến môi trường, không ghi cứng trong code. Lúc phát triển, ta để chúng trong file `.env`.'),
+    C('env', `
+# .env  (KHÔNG commit file này, thêm vào .gitignore)
+PORT=3000
+DATABASE_URL=postgres://localhost:5432/app
+API_KEY=sk-test-123
+`, '.env'),
+    C('bash', `
+# Node 20.6+ tự đọc file .env, không cần cài thêm gói dotenv
+node --env-file=.env dist/index.js
+`),
+    C('ts', `
+// src/config.ts: đọc và kiểm tra cấu hình MỘT LẦN khi khởi động
+function required(name: string): string {
+  const value = process.env[name];
+  if (!value) throw new Error(\`Thiếu biến môi trường \${name}\`);
+  return value;
+}
+
+export const config = {
+  port: Number(process.env.PORT ?? 3000),
+  databaseUrl: required("DATABASE_URL"),
+  isProduction: process.env.NODE_ENV === "production",
+} as const;
+`, 'src/config.ts'),
+    UL([
+      'Mọi giá trị trong `process.env` đều là **chuỗi** hoặc `undefined`. TypeScript gán kiểu `string | undefined`, nên phải kiểm tra trước khi dùng.',
+      'Kiểm tra ngay khi khởi động giúp ứng dụng dừng sớm với thông báo rõ ràng, thay vì lỗi khó hiểu lúc đang chạy.',
+      'Commit file `.env.example` chỉ chứa tên biến (không có giá trị thật) để người khác biết cần cấu hình gì.',
+    ]),
+    COMPARE('So sánh: cách viết dễ lỗi vs cách viết chuẩn', [
+      TAB('Sai', 'bad', 'ts', `
+import fs from "node:fs";
+
+const fileName = "report.csv";                 // giả sử: tên file người dùng gửi lên
+const file = __dirname + "/data/" + fileName;  // sai dấu / trên Windows; ESM không có __dirname
+const apiKey = "sk-live-9f8a7b6c";         // khóa thật nằm trong code -> lộ khi đẩy lên git
+const text = fs.readFileSync(file, "utf8"); // chặn event loop
+`, 'Ba vấn đề: đường dẫn ghép tay dễ sai, lộ thông tin bí mật, và chặn luồng chính.'),
+      TAB('Đúng', 'good', 'ts', `
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+
+const fileName = "report.csv";              // giả sử: tên file người dùng gửi lên
+const file = path.join(import.meta.dirname, "data", path.basename(fileName));
+const apiKey = process.env.API_KEY;         // lấy từ môi trường
+const text = await readFile(file, "utf8");  // không chặn event loop
+`, '`path.join` lo dấu phân cách, `path.basename` chặn tên file kiểu `../../`, khóa bí mật nằm ngoài code, và đọc file không chặn.'),
+    ]),
+  ],
+  quiz: [
+    Q('Vì sao nên dùng `path.join` thay vì tự nối chuỗi bằng dấu `+`?', [
+      'Vì `path.join` chạy nhanh hơn',
+      'Vì nó dùng đúng dấu phân cách của hệ điều hành và xử lý dấu `/` thừa',
+      'Vì nối chuỗi không được phép trong Node.js',
+      'Vì `path.join` tự tạo thư mục nếu chưa có',
+    ], 1, '`path.join` chuẩn hóa đường dẫn: dùng `\\` trên Windows, `/` trên Linux/macOS, và gộp các dấu phân cách bị lặp. `path.join` không tạo thư mục, muốn tạo phải dùng `mkdir`.'),
+    Q('Trong TypeScript (có `@types/node`), `process.env.PORT` có kiểu gì?', [
+      '`number`',
+      '`string`',
+      '`string | undefined`',
+      '`any`',
+    ], 2, 'Biến môi trường có thể không được đặt, và giá trị luôn là chuỗi. Vì vậy phải kiểm tra và đổi sang số nếu cần: `Number(process.env.PORT ?? 3000)`.'),
+    Q('`await mkdir("data", { recursive: true })` khi thư mục `data` đã tồn tại sẽ thế nào?', [
+      'Ném lỗi `EEXIST`',
+      'Xóa thư mục cũ rồi tạo lại',
+      'Không làm gì và không báo lỗi',
+      'Tạo thư mục `data (1)`',
+    ], 2, 'Với `recursive: true`, `mkdir` tạo cả các thư mục cha còn thiếu và không báo lỗi khi thư mục đã có. Không có tùy chọn này thì sẽ gặp lỗi `EEXIST`.'),
+  ],
+},
+
+/* ============================================================
+   PHẦN 2 - BÀI 3
+   ============================================================ */
+{
+  id: 'node-rest-api',
+  part: 'node',
+  title: 'Tạo REST API với http và Express',
+  time: 18,
+  keywords: 'rest api http createServer express router route get post put patch delete json status code 200 201 400 404 500 req res request response middleware curl body',
+  intro: 'REST API là cách phổ biến để server cung cấp dữ liệu cho web và mobile: mỗi **URL** là một tài nguyên, mỗi **method** HTTP là một hành động. Bài này dựng cùng một API quản lý công việc (todo) bằng module `http` có sẵn, rồi bằng Express kèm TypeScript.',
+  goals: [
+    'Hiểu method, đường dẫn và mã trạng thái HTTP trong REST',
+    'Viết server bằng module `http` để hiểu cơ chế bên dưới',
+    'Viết API bằng Express với kiểu dữ liệu rõ ràng',
+  ],
+  blocks: [
+    H('Quy ước REST'),
+    TABLE(['Method', 'Đường dẫn', 'Ý nghĩa', 'Mã thành công'], [
+      ['`GET`', '`/todos`', 'Lấy danh sách', '`200 OK`'],
+      ['`GET`', '`/todos/1`', 'Lấy một todo', '`200 OK`'],
+      ['`POST`', '`/todos`', 'Tạo mới', '`201 Created`'],
+      ['`PATCH`', '`/todos/1`', 'Sửa một phần', '`200 OK`'],
+      ['`DELETE`', '`/todos/1`', 'Xóa', '`204 No Content`'],
+    ]),
+    P('Mã lỗi hay gặp: `400` dữ liệu gửi lên sai, `401` chưa đăng nhập, `403` không có quyền, `404` không tìm thấy, `500` lỗi phía server.'),
+    H('Cách 1: module http có sẵn'),
+    C('ts', `
+import http, { type ServerResponse } from "node:http";
+
+interface Todo {
+  id: number;
+  title: string;
+  done: boolean;
+}
+
+const todos: Todo[] = [{ id: 1, title: "Học TypeScript", done: false }];
+
+function sendJson(res: ServerResponse, status: number, body: unknown): void {
+  res.writeHead(status, { "Content-Type": "application/json; charset=utf-8" });
+  res.end(JSON.stringify(body));
+}
+
+const server = http.createServer((req, res) => {
+  const url = new URL(req.url ?? "/", \`http://\${req.headers.host}\`);
+
+  if (req.method === "GET" && url.pathname === "/todos") {
+    return sendJson(res, 200, todos);
+  }
+
+  sendJson(res, 404, { error: "Không tìm thấy" });
+});
+
+server.listen(3000, () => console.log("Server chạy ở http://localhost:3000"));
+`, 'server-http.ts'),
+    P('Với `http`, bạn tự làm mọi thứ: so khớp đường dẫn, đọc tham số trong URL, đọc và parse body JSON từ luồng dữ liệu, đặt header. Ứng dụng lớn dần sẽ rất dài, nên người ta dùng framework như Express.'),
+    H('Cách 2: Express + TypeScript'),
+    C('bash', `
+npm install express
+npm install -D typescript tsx @types/node @types/express
+`),
+    C('ts', `
+import express, { type Request, type Response } from "express";
+
+interface Todo {
+  id: number;
+  title: string;
+  done: boolean;
+}
+
+type CreateTodoBody = Pick<Todo, "title">;
+
+const app = express();
+app.use(express.json()); // đọc body JSON vào req.body
+
+const todos: Todo[] = [];
+let nextId = 1;
+
+app.get("/todos", (_req: Request, res: Response<Todo[]>) => {
+  res.json(todos);
+});
+
+app.get("/todos/:id", (req: Request<{ id: string }>, res: Response) => {
+  const todo = todos.find((t) => t.id === Number(req.params.id));
+  if (!todo) {
+    res.status(404).json({ error: "Không tìm thấy" });
+    return;
+  }
+  res.json(todo);
+});
+
+app.post("/todos", (req: Request<{}, Todo, CreateTodoBody>, res: Response) => {
+  const title = req.body?.title?.trim();
+  if (!title) {
+    res.status(400).json({ error: "title là bắt buộc" });
+    return;
+  }
+  const todo: Todo = { id: nextId++, title, done: false };
+  todos.push(todo);
+  res.status(201).json(todo);
+});
+
+app.listen(3000, () => console.log("API chạy ở http://localhost:3000"));
+`, 'src/index.ts'),
+    UL([
+      '`express.json()` là **middleware**: hàm chạy trước mọi route, đọc body JSON và gán vào `req.body`.',
+      '`req.params.id` luôn là **chuỗi**, nên phải đổi bằng `Number(...)` trước khi so sánh với `id` kiểu số.',
+      '`Request<Params, ResBody, ReqBody>`: tham số generic giúp `req.params` và `req.body` có kiểu rõ ràng.',
+      'Viết `res.status(...).json(...)` rồi `return;` ở dòng riêng. Gửi phản hồi xong mà vẫn chạy tiếp và gửi lần nữa sẽ gặp lỗi `Cannot set headers after they are sent`.',
+    ]),
+    NOTE('warn', 'Kiểu của `req.body` chỉ là **lời hứa** với TypeScript. Client có thể gửi bất cứ thứ gì, nên vẫn phải kiểm tra dữ liệu lúc chạy như đoạn `title?.trim()` ở trên.'),
+    H('Thử API'),
+    C('bash', `
+npx tsx src/index.ts
+
+# Mở terminal khác (Git Bash, macOS, Linux):
+curl http://localhost:3000/todos
+curl -X POST http://localhost:3000/todos \\
+  -H "Content-Type: application/json" \\
+  -d '{"title":"Học Express"}'
+`),
+    P('PowerShell xử lý dấu nháy khác Bash. Trên Windows, dễ nhất là dùng Git Bash, hoặc công cụ có giao diện như Postman, Thunder Client (tiện ích VS Code).'),
+    COMPARE('So sánh: module http vs Express cho cùng một route', [
+      TAB('http thuần', 'neutral', 'ts', `
+const server = http.createServer((req, res) => {
+  const url = new URL(req.url ?? "/", "http://localhost");
+  const match = url.pathname.match(/^\\/todos\\/(\\d+)$/);
+
+  if (req.method === "GET" && match) {
+    const todo = todos.find((t) => t.id === Number(match[1]));
+    res.writeHead(todo ? 200 : 404, { "Content-Type": "application/json" });
+    res.end(JSON.stringify(todo ?? { error: "Không tìm thấy" }));
+    return;
+  }
+  res.writeHead(404).end();
+});
+`, 'Tự tách tham số bằng regex, tự đặt header, tự `JSON.stringify`. Không cần cài gì, phù hợp để hiểu cơ chế.'),
+      TAB('Express', 'good', 'ts', `
+app.get("/todos/:id", (req, res) => {
+  const todo = todos.find((t) => t.id === Number(req.params.id));
+  if (!todo) {
+    res.status(404).json({ error: "Không tìm thấy" });
+    return;
+  }
+  res.json(todo);
+});
+`, 'Express lo phần định tuyến, tham số và header. Code ngắn, dễ đọc, dễ thêm middleware (xác thực, log, CORS).'),
+    ]),
+  ],
+  quiz: [
+    Q('Tạo mới tài nguyên thành công bằng `POST`, server nên trả mã trạng thái nào?', [
+      '`200 OK`',
+      '`201 Created`',
+      '`204 No Content`',
+      '`400 Bad Request`',
+    ], 1, '`201 Created` cho biết tài nguyên mới đã được tạo. Thường kèm theo dữ liệu vừa tạo, gồm cả `id` do server sinh ra.'),
+    Q('Quên dòng `app.use(express.json())`, khi client gửi JSON lên route `POST` thì `req.body` là gì?', [
+      'Object JSON đã parse sẵn',
+      'Chuỗi JSON thô',
+      '`undefined`',
+      'Express tự báo lỗi 400',
+    ], 2, 'Express không tự đọc body. Thiếu middleware `express.json()` thì `req.body` là `undefined`, và truy cập `req.body.title` sẽ ném `TypeError`.'),
+    Q('Gói `@types/express` dùng để làm gì?', [
+      'Là phiên bản Express viết lại bằng TypeScript',
+      'Cung cấp khai báo kiểu cho TypeScript, không chạy lúc runtime',
+      'Bắt buộc phải có để Express chạy được',
+      'Tự kiểm tra dữ liệu `req.body` lúc chạy',
+    ], 1, 'Các gói `@types/...` chỉ chứa file `.d.ts` mô tả kiểu, giúp editor gợi ý và TypeScript kiểm tra. Vì vậy chúng nằm trong `devDependencies`.'),
+  ],
+},
+
+/* ============================================================
+   PHẦN 2 - BÀI 4
+   ============================================================ */
+{
+  id: 'node-errors-async',
+  part: 'node',
+  title: 'Xử lý lỗi & Async/Await chuẩn chỉnh',
+  time: 16,
+  keywords: 'error lỗi try catch finally custom error class AppError cause unknown async await Promise.all allSettled unhandledRejection middleware lỗi express AbortSignal timeout',
+  intro: 'Ứng dụng thật luôn gặp lỗi: mất mạng, dữ liệu sai, cơ sở dữ liệu quá tải. Viết tốt không phải là không có lỗi, mà là **lỗi được phân loại, báo đúng chỗ và không làm sập server**. Bài này kết hợp class lỗi riêng, TypeScript và async/await để làm điều đó.',
+  goals: [
+    'Tạo class lỗi riêng mang mã lỗi và mã HTTP',
+    'Xử lý `catch (err: unknown)` đúng cách trong TypeScript',
+    'Tránh các lỗi kinh điển với async/await, xử lý lỗi tập trung trong Express',
+  ],
+  blocks: [
+    H('Class lỗi riêng'),
+    C('ts', `
+export class AppError extends Error {
+  readonly statusCode: number;
+  readonly code: string;
+
+  constructor(message: string, statusCode = 500, code = "INTERNAL_ERROR", options?: ErrorOptions) {
+    super(message, options);
+    this.name = new.target.name; // tên class con: NotFoundError, ValidationError...
+    this.statusCode = statusCode;
+    this.code = code;
+  }
+}
+
+export class NotFoundError extends AppError {
+  constructor(resource: string) {
+    super(\`\${resource} không tồn tại\`, 404, "NOT_FOUND");
+  }
+}
+
+export class ValidationError extends AppError {
+  readonly field: string;
+
+  constructor(field: string, message: string) {
+    super(message, 400, "VALIDATION_ERROR");
+    this.field = field;
+  }
+}
+`, 'src/errors.ts'),
+    UL([
+      'Kế thừa `Error` để giữ `stack` (vết lỗi chỉ ra dòng code gây lỗi) và dùng được `instanceof`.',
+      '`new.target.name` lấy tên class thật đang được tạo, nên log hiện `NotFoundError` thay vì `Error`.',
+      '`options` chứa `cause`: lỗi gốc gây ra lỗi này, rất có ích khi điều tra.',
+    ]),
+    H('catch nhận unknown, không phải Error'),
+    C('ts', `
+try {
+  JSON.parse("{ không phải JSON }");
+} catch (err) {
+  // Với "strict": true, err có kiểu unknown: JS cho phép throw BẤT CỨ thứ gì
+  // console.log(err.message); // ❌ 'err' is of type 'unknown'.
+  const message = err instanceof Error ? err.message : String(err);
+  console.error("Lỗi:", message);
+}
+`, 'catch-unknown.ts'),
+    H('Bọc lỗi kèm nguyên nhân (cause)'),
+    C('ts', `
+import { readFile } from "node:fs/promises";
+import { AppError } from "./errors.js";
+
+async function loadOrders(file: string): Promise<unknown> {
+  try {
+    return JSON.parse(await readFile(file, "utf8"));
+  } catch (err) {
+    throw new AppError("Không tải được danh sách đơn hàng", 500, "ORDERS_LOAD_FAILED", { cause: err });
+  }
+}
+`, 'cause.ts'),
+    P('Người gọi nhận được lỗi có ý nghĩa nghiệp vụ, còn lỗi kỹ thuật gốc (file không tồn tại, JSON hỏng) vẫn được giữ trong `err.cause` để ghi log.'),
+    H('Async/await: các quy tắc quan trọng'),
+    C('ts', `
+async function getData(): Promise<string> {
+  throw new Error("mất kết nối");
+}
+
+// 1. Trong try, phải "return await" thì catch mới bắt được lỗi
+async function safe(): Promise<string> {
+  try {
+    return await getData();
+  } catch {
+    return "giá trị dự phòng";
+  }
+}
+
+// 2. Việc độc lập: chạy song song bằng Promise.all
+async function loadDashboard(userId: number) {
+  const [user, stats] = await Promise.all([getUser(userId), getStats(userId)]);
+  return { user, stats };
+}
+
+// 3. Cần kết quả từng việc, kể cả việc lỗi: Promise.allSettled
+async function sendAll(emails: string[]) {
+  const results = await Promise.allSettled(emails.map((e) => sendEmail(e)));
+  const failed = results.filter((r) => r.status === "rejected").length;
+  console.log(\`Gửi lỗi \${failed}/\${emails.length} email\`);
+}
+
+// 4. Đặt giới hạn thời gian khi gọi dịch vụ bên ngoài
+async function fetchJson<T>(url: string): Promise<T> {
+  const res = await fetch(url, { signal: AbortSignal.timeout(5000) });
+  if (!res.ok) throw new Error(\`HTTP \${res.status} khi gọi \${url}\`);
+  return (await res.json()) as T;
+}
+`, 'async-rules.ts'),
+    UL([
+      'Thiếu `await` trong `return` thì hàm đã rời khỏi `try` trước khi Promise bị từ chối, nên `catch` không bắt được.',
+      '`Promise.all` dừng ngay khi có một việc lỗi. `Promise.allSettled` luôn chờ đủ và cho biết từng việc thành công hay thất bại.',
+      '`fetch` không tự từ chối khi server trả `404`, `500`, nên phải tự kiểm tra `res.ok`.',
+    ]),
+    H('Xử lý lỗi tập trung trong Express'),
+    C('ts', `
+import express, { type NextFunction, type Request, type Response } from "express";
+import { AppError, NotFoundError } from "./errors.js";
+
+const app = express();
+
+app.get("/users/:id", async (req, res) => {
+  const user = await findUser(Number(req.params.id));
+  if (!user) throw new NotFoundError("Người dùng");
+  res.json(user);
+});
+
+// Middleware lỗi: có đủ 4 tham số và đặt SAU mọi route
+app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
+  if (err instanceof AppError) {
+    res.status(err.statusCode).json({ error: err.code, message: err.message });
+    return;
+  }
+  console.error(err); // lỗi không lường trước: ghi log đầy đủ
+  res.status(500).json({ error: "INTERNAL_ERROR", message: "Lỗi máy chủ" });
+});
+`, 'src/app.ts'),
+    UL([
+      '**Express 5** tự chuyển lỗi từ hàm `async` vào middleware lỗi. Với Express 4, phải tự `try/catch` rồi gọi `next(err)`.',
+      'Lỗi lường trước (`AppError`) trả thông báo rõ ràng cho client. Lỗi không lường trước chỉ trả thông báo chung, **không lộ** chi tiết hay stack ra ngoài.',
+    ]),
+    H('Lưới an toàn cuối cùng'),
+    C('ts', `
+process.on("unhandledRejection", (reason) => {
+  console.error("Promise bị từ chối mà không ai xử lý:", reason);
+  process.exit(1);
+});
+
+process.on("uncaughtException", (err) => {
+  console.error("Lỗi không được bắt:", err);
+  process.exit(1); // trạng thái có thể đã hỏng: thoát và để trình quản lý tiến trình khởi động lại
+});
+`, 'src/process-handlers.ts'),
+    NOTE('tip', 'Hai sự kiện này chỉ là **lưới an toàn để ghi log**, không phải cách xử lý lỗi thường ngày. Sau đó nên thoát hẳn, vì không chắc ứng dụng còn ở trạng thái đúng. Docker, PM2 hay systemd sẽ khởi động lại tiến trình.'),
+    COMPARE('So sánh: async/await dễ lỗi vs chuẩn chỉnh', [
+      TAB('Sai', 'bad', 'ts', `
+async function loadDashboard(userId: number) {
+  try {
+    const user = await getUser(userId);   // 300ms
+    const stats = await getStats(userId); // thêm 300ms, chờ vô ích
+    return { user, stats };
+  } catch {
+    return null; // nuốt lỗi: không log, không ai biết vì sao hỏng
+  }
+}
+`, 'Hai việc độc lập lại chạy nối tiếp (gấp đôi thời gian), và lỗi bị nuốt mất. Người gọi chỉ nhận `null` mà không biết nguyên nhân.'),
+      TAB('Đúng', 'good', 'ts', `
+async function loadDashboard(userId: number) {
+  try {
+    const [user, stats] = await Promise.all([getUser(userId), getStats(userId)]); // ~300ms
+    return { user, stats };
+  } catch (err) {
+    throw new AppError("Không tải được dashboard", 500, "DASHBOARD_FAILED", { cause: err });
+  }
+}
+`, 'Chạy song song nên nhanh gấp đôi. Lỗi được bọc lại với thông báo rõ ràng và giữ nguyên nhân gốc trong `cause`.'),
+    ]),
+  ],
+  quiz: [
+    Q('Khi bật `"strict": true`, biến `err` trong `catch (err)` có kiểu gì?', [
+      '`Error`',
+      '`any`',
+      '`unknown`',
+      '`string`',
+    ], 2, 'JavaScript cho phép `throw` bất kỳ giá trị nào, kể cả chuỗi hay số. Vì vậy TypeScript gán `unknown` và bắt bạn thu hẹp, ví dụ `err instanceof Error`.'),
+    Q('Trong hàm async, `try { return fetchData(); } catch { ... }` (không có `await`). Nếu `fetchData()` bị từ chối thì sao?', [
+      '`catch` bắt được lỗi như bình thường',
+      '`catch` không bắt được, lỗi đi thẳng ra người gọi',
+      'Lỗi bị bỏ qua hoàn toàn',
+      'TypeScript báo lỗi biên dịch',
+    ], 1, 'Hàm trả Promise ra ngoài rồi rời khỏi `try` ngay. Khi Promise bị từ chối thì đã nằm ngoài `try`. Phải viết `return await fetchData()`.'),
+    Q('Hai việc độc lập, mỗi việc mất khoảng 300ms. Dùng `await Promise.all([viecA(), viecB()])` thì tổng thời gian khoảng bao lâu?', [
+      '~150ms',
+      '~300ms',
+      '~600ms',
+      '~900ms',
+    ], 1, 'Cả hai Promise được tạo và chạy cùng lúc. `Promise.all` chờ việc chậm nhất, nên tổng khoảng 300ms thay vì 600ms khi `await` lần lượt.'),
+  ],
+},
+
+/* ============================================================
+   PHẦN 2 - BÀI 5
+   ============================================================ */
+{
+  id: 'node-tsconfig',
+  part: 'node',
+  title: 'Thiết lập tsconfig.json & package.json',
+  time: 14,
+  keywords: 'tsconfig package.json tsc tsx build compile biên dịch NodeNext module moduleResolution strict outDir rootDir scripts devDependencies type module noEmit type stripping .js extension',
+  intro: 'Bài cuối ghép mọi thứ lại: dựng một dự án Node.js viết bằng TypeScript từ đầu, hiểu từng dòng cấu hình, và biết cách chạy khi phát triển lẫn khi đưa lên server.',
+  goals: [
+    'Khởi tạo dự án TypeScript + Node.js với cấu trúc chuẩn',
+    'Hiểu các tùy chọn quan trọng trong `tsconfig.json`',
+    'Phân biệt `tsx`, `tsc` và chạy `.ts` trực tiếp bằng Node.js',
+  ],
+  blocks: [
+    H('Khởi tạo dự án'),
+    C('bash', `
+mkdir my-api && cd my-api
+npm init -y
+npm install express
+npm install -D typescript tsx @types/node @types/express
+npx tsc --init
+`),
+    C('text', `
+my-api/
+├── src/
+│   ├── index.ts        điểm bắt đầu
+│   ├── config.ts
+│   └── errors.ts
+├── dist/               JavaScript do tsc tạo ra (không commit)
+├── .env                biến môi trường (không commit)
+├── .gitignore
+├── package.json
+└── tsconfig.json
+`, 'Cấu trúc thư mục'),
+    UL([
+      '`dependencies`: gói cần khi chạy thật, như `express`.',
+      '`devDependencies` (`-D`): chỉ cần lúc phát triển và build: `typescript`, `tsx`, các gói `@types/...`.',
+    ]),
+    H('package.json'),
+    C('json', `
+{
+  "name": "my-api",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch --env-file=.env src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc",
+    "start": "node --enable-source-maps dist/index.js"
+  },
+  "engines": {
+    "node": ">=20.11"
+  }
+}
+`, 'package.json'),
+    UL([
+      '`"type": "module"`: mọi file `.js` là ES Modules.',
+      '`dev`: `tsx watch` chạy thẳng file `.ts` và tự khởi động lại khi bạn lưu file.',
+      '`typecheck`: chỉ kiểm tra kiểu, không tạo file. Nên chạy trước khi commit hoặc trong CI.',
+      '`build` rồi `start`: biên dịch ra `dist/` và chạy JavaScript thuần, cách dùng trên server thật.',
+      'Phần `dependencies`, `devDependencies` được `npm install` tự thêm với phiên bản mới nhất, nên không ghi ở đây.',
+    ]),
+    H('tsconfig.json'),
+    C('json', `
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "rootDir": "src",
+    "outDir": "dist",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "verbatimModuleSyntax": true,
+    "sourceMap": true
+  },
+  "include": ["src"]
+}
+`, 'tsconfig.json'),
+    TABLE(['Tùy chọn', 'Tác dụng'], [
+      ['`target`', 'Phiên bản JavaScript đầu ra. `ES2022` có top-level await, class field, phù hợp Node 18 trở lên.'],
+      ['`module`, `moduleResolution`', '`NodeNext`: làm theo đúng luật ESM/CommonJS của Node.js, dựa vào `"type"` trong `package.json`.'],
+      ['`rootDir`, `outDir`', 'Code nguồn trong `src`, JavaScript biên dịch ra `dist` với cùng cấu trúc thư mục.'],
+      ['`strict`', 'Bật toàn bộ kiểm tra chặt: không cho `null` lọt vào chỗ cần giá trị, không cho `any` ngầm định... Luôn bật cho dự án mới.'],
+      ['`esModuleInterop`', 'Cho phép `import express from "express"` với gói viết bằng CommonJS.'],
+      ['`skipLibCheck`', 'Bỏ qua kiểm tra file `.d.ts` của thư viện, biên dịch nhanh hơn.'],
+      ['`verbatimModuleSyntax`', 'Bắt buộc viết `import type` (hoặc `{ type X }`) cho import chỉ dùng làm kiểu. Đầu ra rõ ràng, tránh import thừa.'],
+      ['`sourceMap`', 'Tạo file `.map` để stack trace chỉ về đúng dòng trong file `.ts` (khi chạy với `--enable-source-maps`).'],
+    ]),
+    H('Bẫy phổ biến nhất: đuôi .js khi import'),
+    P('Với `NodeNext` và `"type": "module"`, import file trong dự án phải ghi **đuôi `.js`**, kể cả khi file nguồn là `.ts`. Lý do: TypeScript không sửa đường dẫn import, và sau khi biên dịch, Node.js sẽ tìm file `.js` trong `dist/`.'),
+    COMPARE('So sánh: import thiếu đuôi vs import đúng', [
+      TAB('Sai', 'bad', 'ts', `
+// src/index.ts
+import { config } from "./config";
+// ❌ Relative import paths need explicit file extensions in ECMAScript imports
+//    when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean './config.js'?
+`, 'Quen tay từ thời CommonJS hoặc từ các dự án frontend dùng bundler, nơi được bỏ đuôi.'),
+      TAB('Đúng', 'good', 'ts', `
+// src/index.ts
+import { config } from "./config.js"; // ✅ ghi .js dù file nguồn là config.ts
+import type { Request } from "express"; // import chỉ dùng làm kiểu
+`, 'Lúc biên dịch, TypeScript hiểu `./config.js` là `src/config.ts`. Lúc chạy, Node.js tìm đúng `dist/config.js`.'),
+    ]),
+    H('Ba cách chạy TypeScript với Node.js'),
+    TABLE(['Cách', 'Lệnh', 'Kiểm tra kiểu?', 'Dùng khi'], [
+      ['`tsx`', '`npx tsx src/index.ts`', 'Không', 'Phát triển: chạy ngay, có chế độ `watch`'],
+      ['`tsc` rồi `node`', '`npm run build && npm start`', 'Có (lúc build)', 'Production: server chỉ chạy JavaScript đã biên dịch'],
+      ['Node.js chạy thẳng', '`node src/index.ts`', 'Không', 'Script nhỏ. Cần Node 22.18+ hoặc 23.6+, chỉ xóa kiểu nên không hỗ trợ `enum`, `namespace`'],
+    ]),
+    NOTE('warn', '`tsx` và Node.js chạy thẳng file `.ts` đều **bỏ qua lỗi kiểu**: code sai kiểu vẫn chạy. Vì vậy luôn có bước `npm run typecheck` (hoặc `tsc` khi build) để TypeScript thật sự kiểm tra.'),
+    H('Quy trình làm việc'),
+    OL([
+      'Khi viết code: `npm run dev`, lưu file là server tự khởi động lại.',
+      'Trước khi commit: `npm run typecheck` để chắc không còn lỗi kiểu.',
+      'Khi triển khai: `npm run build` tạo `dist/`, rồi `npm start` với biến môi trường đặt trên server.',
+    ]),
+    C('text', `
+node_modules/
+dist/
+.env
+`, '.gitignore'),
+  ],
+  quiz: [
+    Q('Dự án dùng `"module": "NodeNext"` và `"type": "module"`. Trong `src/index.ts`, import file `src/utils.ts` thế nào cho đúng?', [
+      '`import { x } from "./utils";`',
+      '`import { x } from "./utils.ts";`',
+      '`import { x } from "./utils.js";`',
+      '`const { x } = require("./utils");`',
+    ], 2, 'Ghi đuôi `.js`. TypeScript tự hiểu là file `utils.ts` khi kiểm tra, còn Node.js tìm đúng `dist/utils.js` khi chạy bản đã biên dịch.'),
+    Q('Chạy ứng dụng bằng `tsx src/index.ts` trong khi code đang có lỗi kiểu. Điều gì xảy ra?', [
+      '`tsx` từ chối chạy và in lỗi kiểu',
+      'Ứng dụng vẫn chạy, vì `tsx` chỉ xóa kiểu mà không kiểm tra',
+      '`tsx` tự sửa lỗi kiểu',
+      '`tsx` chuyển sang chế độ `any`',
+    ], 1, '`tsx` ưu tiên tốc độ nên không kiểm tra kiểu. Muốn kiểm tra phải chạy `tsc --noEmit`, thường gắn vào script `typecheck`.'),
+    Q('Gói `@types/node` nên được cài vào đâu?', [
+      '`dependencies`, vì Node.js cần nó khi chạy',
+      '`devDependencies`, vì chỉ cần lúc phát triển và biên dịch',
+      'Cài toàn cục bằng `npm install -g`',
+      'Không cần cài, TypeScript có sẵn',
+    ], 1, '`@types/node` chỉ chứa khai báo kiểu cho TypeScript. Bản JavaScript chạy trên server không dùng đến nó, nên cài bằng `npm install -D`.'),
+  ],
+},
+];
+</script>
+
+<!-- ===================== LOGIC ỨNG DỤNG ===================== -->
+<script>
+(() => {
+  'use strict';
+
+  const STORE = { progress: 'tsnode:progress:v1', theme: 'tsnode:theme', last: 'tsnode:last', collapsed: 'tsnode:collapsed' };
+
+  const storage = {
+    get(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw === null ? fallback : JSON.parse(raw);
+      } catch {
+        return fallback;
+      }
+    },
+    set(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+        return true;
+      } catch {
+        return false;
+      }
+    },
+  };
+
+  const $ = (selector, root = document) => root.querySelector(selector);
+  const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+
+  const HTML_ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  const esc = value => String(value).replace(/[&<>"']/g, ch => HTML_ESCAPES[ch]);
+
+  // Markdown tối giản: `code` và **đậm**
+  const md = text => esc(text)
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+
+  const lower = text => String(text).normalize('NFC').toLowerCase();
+
+  const plain = text => String(text).replace(/[`*]/g, '');
+
+  // Bỏ dấu tiếng Việt để tìm "kieu" vẫn ra "kiểu"
+  const fold = text => String(text).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
+
+  /* ---------------- Tô màu cú pháp ---------------- */
+  const tsKeywords = 'abstract|as|async|await|class|const|constructor|declare|enum|export|extends|from|function|get|implements|import|in|infer|instanceof|interface|is|keyof|let|namespace|new|of|private|protected|public|readonly|satisfies|set|static|super|this|type|typeof|var|void';
+  const tsControl = 'break|case|catch|continue|default|delete|do|else|finally|for|if|return|switch|throw|try|while|yield';
+
+  const RULES = {
+    ts: [
+      ['comment', /\/\/[^\n]*|\/\*[\s\S]*?\*\//],
+      ['string', /`(?:\\[\s\S]|[^\\`])*`|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'/],
+      ['control', new RegExp(`(?<![.\\w$])(?:${tsControl})(?![\\w$])`)],
+      ['keyword', new RegExp(`(?<![.\\w$])(?:${tsKeywords})(?![\\w$])`)],
+      ['builtin', /(?<![.\w$])(?:string|number|boolean|any|unknown|never|object|bigint|symbol)(?![\w$])/],
+      ['literal', /(?<![.\w$])(?:true|false|null|undefined|NaN|Infinity)(?![\w$])/],
+      ['number', /(?<![\w$])(?:0[xX][\da-fA-F_]+|\d[\d_]*(?:\.\d+)?(?:[eE][+-]?\d+)?n?)(?![\w$])/],
+      ['func', /[A-Za-z_$][\w$]*(?=\s*(?:<[\w\s,.<>\[\]|&"']*>)?\s*\()/],
+      ['type', /(?<![\w$])[A-Z][\w$]*/],
+    ],
+    json: [
+      ['prop', /"(?:\\.|[^"\\\n])*"(?=\s*:)/],
+      ['string', /"(?:\\.|[^"\\\n])*"/],
+      ['literal', /\b(?:true|false|null)\b/],
+      ['number', /-?\b\d+(?:\.\d+)?(?:[eE][+-]?\d+)?\b/],
+    ],
+    bash: [
+      ['comment', /(?<![^\s])#[^\n]*/],
+      ['string', /"(?:\\.|[^"\\])*"|'[^']*'/],
+      ['command', /(?<=^\s*|&&\s*|\|\s*)(?:npm|npx|node|mkdir|cd|curl|tsc|tsx|git|echo|export)(?![\w-])/],
+      ['flag', /(?<=\s)--?[A-Za-z][\w-]*(?:=[^\s]*)?/],
+    ],
+    env: [
+      ['comment', /^\s*#[^\n]*/],
+      ['prop', /^[A-Za-z_][A-Za-z0-9_]*(?==)/],
+    ],
+  };
+  RULES.js = RULES.ts;
+
+  const COMPILED = {};
+  for (const [lang, rules] of Object.entries(RULES)) {
+    COMPILED[lang] = {
+      names: rules.map(r => r[0]),
+      re: new RegExp(rules.map(r => `(${r[1].source})`).join('|'), 'gm'),
+    };
+  }
+
+  function highlight(code, lang) {
+    const grammar = COMPILED[lang];
+    if (!grammar) return esc(code);
+    const re = grammar.re;
+    re.lastIndex = 0;
+    let out = '';
+    let last = 0;
+    let match;
+    while ((match = re.exec(code)) !== null) {
+      if (match[0] === '') { re.lastIndex++; continue; }
+      const group = match.findIndex((g, i) => i > 0 && g !== undefined);
+      let cls = `tok-${grammar.names[group - 1]}`;
+      if (cls === 'tok-comment') {
+        if (match[0].includes('❌')) cls += ' tok-bad';
+        else if (match[0].includes('✅')) cls += ' tok-good';
+      }
+      out += esc(code.slice(last, match.index)) + `<span class="${cls}">${esc(match[0])}</span>`;
+      last = match.index + match[0].length;
+    }
+    return out + esc(code.slice(last));
+  }
+
+  /* ---------------- Trạng thái ---------------- */
+  const progress = new Set(storage.get(STORE.progress, []).filter(id => LESSONS.some(l => l.id === id)));
+  const collapsed = new Set(storage.get(STORE.collapsed, []));
+  let currentId = null;
+  let uid = 0;
+
+  const els = {
+    sidebar: $('#sidebar'),
+    overlay: $('#overlay'),
+    nav: $('#lessonNav'),
+    search: $('#search'),
+    lesson: $('#lesson'),
+    crumb: $('#crumb'),
+    topProgress: $('#topProgress'),
+    progressText: $('#progressText'),
+    progressBar: $('#progressBar'),
+    menuBtn: $('#menuBtn'),
+    themeSwitch: $('#themeSwitch'),
+    reset: $('#resetProgress'),
+    resetDialog: $('#resetDialog'),
+    toast: $('#toast'),
+  };
+
+  /* ---------------- Chỉ mục tìm kiếm ---------------- */
+  function blockText(block) {
+    switch (block.t) {
+      case 'h': case 'p': case 'note': return plain(block.text);
+      case 'ul': case 'ol': return block.items.map(plain).join(' ');
+      case 'table': return [...block.head, ...block.rows.flat()].map(plain).join(' ');
+      case 'code': return `${block.title} ${block.code}`;
+      case 'compare': return [block.title, ...block.tabs.map(t => `${t.label} ${plain(t.note)} ${t.code}`)].join(' ');
+      default: return '';
+    }
+  }
+
+  const INDEX = LESSONS.map(lesson => {
+    const content = [
+      plain(lesson.intro),
+      ...lesson.goals.map(plain),
+      ...lesson.blocks.map(blockText),
+      ...lesson.quiz.map(q => `${plain(q.q)} ${q.options.map(plain).join(' ')} ${plain(q.explain)}`),
+    ].join(' \n ').replace(/\s+/g, ' ');
+    const forms = norm => ({ title: norm(lesson.title), key: norm(lesson.keywords), content: norm(content) });
+    return { id: lesson.id, content, fold: forms(fold), exact: forms(lower) };
+  });
+
+  // Gõ không dấu ("kieu") thì tìm bỏ qua dấu; gõ có dấu ("kiểu") thì khớp đúng dấu
+  let searchMode = 'fold';
+  const normQuery = text => (searchMode === 'fold' ? fold(text) : lower(text));
+  const formsOf = entry => entry[searchMode];
+  const haystackOf = entry => { const f = formsOf(entry); return `${f.title} ${f.key} ${f.content}`; };
+
+  function searchLesson(entry, tokens, phrase = '') {
+    if (!tokens.length) return { ok: true, snippet: '' };
+    const haystack = haystackOf(entry);
+    if (phrase) {
+      // Có bài chứa nguyên cụm từ: chỉ giữ những bài đó, và trích đoạn quanh cụm từ
+      if (!haystack.includes(phrase)) return { ok: false };
+      if (formsOf(entry).title.includes(phrase)) return { ok: true, snippet: '' };
+      tokens = [phrase];
+    }
+    if (!tokens.every(t => haystack.includes(t))) return { ok: false };
+    const forms = formsOf(entry);
+    if (tokens.every(t => forms.title.includes(t))) return { ok: true, snippet: '' };
+    const pos = forms.content.indexOf(tokens.find(t => !forms.title.includes(t)) ?? tokens[0]);
+    if (pos < 0) return { ok: true, snippet: '' };
+    const start = Math.max(0, pos - 28);
+    const end = Math.min(entry.content.length, pos + 60);
+    return { ok: true, snippet: (start > 0 ? '…' : '') + entry.content.slice(start, end).trim() + (end < entry.content.length ? '…' : '') };
+  }
+
+  function markTokens(text, tokens) {
+    if (!tokens.length) return esc(text);
+    const folded = normQuery(text);
+    const ranges = [];
+    for (const token of tokens) {
+      let from = 0;
+      let idx;
+      while ((idx = folded.indexOf(token, from)) !== -1) {
+        ranges.push([idx, idx + token.length]);
+        from = idx + token.length;
+      }
+    }
+    if (!ranges.length || folded.length !== text.length) return esc(text);
+    ranges.sort((a, b) => a[0] - b[0]);
+    let out = '';
+    let last = 0;
+    for (const [s, e] of ranges) {
+      if (s < last) continue;
+      out += esc(text.slice(last, s)) + `<mark>${esc(text.slice(s, e))}</mark>`;
+      last = e;
+    }
+    return out + esc(text.slice(last));
+  }
+
+  /* ---------------- Sidebar ---------------- */
+  function renderNav() {
+    els.nav.innerHTML = PARTS.map(part => {
+      const items = LESSONS.filter(l => l.part === part.id);
+      const doneCount = items.filter(l => progress.has(l.id)).length;
+      return `
+        <details class="nav-part" data-part="${part.id}"${collapsed.has(part.id) ? '' : ' open'}>
+          <summary><span class="part-title">${esc(part.title)}</span><span class="part-count" aria-label="Đã xong ${doneCount}/${items.length} bài">${doneCount}/${items.length}</span></summary>
+          <ol class="nav-list">
+            ${items.map(lesson => {
+              const num = LESSONS.indexOf(lesson) + 1;
+              const active = lesson.id === currentId;
+              return `
+                <li data-id="${lesson.id}">
+                  <a href="#${lesson.id}" class="nav-link${active ? ' active' : ''}${progress.has(lesson.id) ? ' done' : ''}"${active ? ' aria-current="page"' : ''}>
+                    <span class="nav-check" data-num="${num}" aria-hidden="true"></span>
+                    <span class="nav-text">
+                      <span class="nav-title">${esc(lesson.title)}</span>
+                      <span class="nav-snippet" hidden></span>
+                    </span>
+                    ${progress.has(lesson.id) ? '<span class="sr-only">(đã hoàn thành)</span>' : ''}
+                  </a>
+                </li>`;
+            }).join('')}
+          </ol>
+        </details>`;
+    }).join('') + '<p class="no-result" id="noResult" hidden>Không tìm thấy bài học phù hợp.</p>';
+    applySearch();
+  }
+
+  function applySearch() {
+    const query = els.search.value;
+    searchMode = fold(query) === lower(query) ? 'fold' : 'exact';
+    const tokens = normQuery(query).split(/\s+/).filter(Boolean);
+    const joined = tokens.join(' ');
+    const phrase = tokens.length > 1 && INDEX.some(e => haystackOf(e).includes(joined)) ? joined : '';
+    const markWith = phrase ? [phrase] : tokens;
+    let visible = 0;
+    for (const li of $$('li[data-id]', els.nav)) {
+      const lesson = LESSONS.find(l => l.id === li.dataset.id);
+      const entry = INDEX.find(e => e.id === lesson.id);
+      const result = searchLesson(entry, tokens, phrase);
+      li.hidden = !result.ok;
+      if (result.ok) visible++;
+      $('.nav-title', li).innerHTML = markTokens(lesson.title, markWith);
+      const snippetEl = $('.nav-snippet', li);
+      snippetEl.hidden = !result.snippet;
+      snippetEl.innerHTML = result.snippet ? markTokens(result.snippet, markWith) : '';
+    }
+    for (const part of $$('.nav-part', els.nav)) {
+      part.hidden = $$('li[data-id]', part).every(li => li.hidden);
+      // Đang tìm: mở mọi phần để thấy kết quả. Hết tìm: trả về trạng thái người dùng đã chọn
+      part.open = tokens.length > 0 || !collapsed.has(part.dataset.part);
+    }
+    $('#noResult').hidden = visible > 0;
+  }
+
+  function updateProgress() {
+    const done = progress.size;
+    const total = LESSONS.length;
+    const pct = Math.round((done / total) * 100);
+    els.progressText.textContent = `${done}/${total} bài · ${pct}%`;
+    els.progressBar.value = pct;
+    els.progressBar.textContent = `${pct}%`;
+    els.topProgress.textContent = `Hoàn thành ${done}/${total}`;
+  }
+
+  function saveProgress() {
+    if (!storage.set(STORE.progress, [...progress])) {
+      showToast('Trình duyệt đang chặn localStorage, tiến độ sẽ không được lưu lại.');
+    }
+  }
+
+  /* ---------------- Hiển thị bài học ---------------- */
+  function codeBlock(lang, code, title = '') {
+    const label = { ts: 'TS', js: 'JS', json: 'JSON', bash: 'BASH', env: 'ENV', text: 'TEXT' }[lang] ?? lang.toUpperCase();
+    return `
+      <figure class="code-block">
+        <figcaption class="code-head">
+          <span class="lang lang-${esc(lang)}">${label}</span>
+          ${title ? `<span class="code-title">${esc(title)}</span>` : ''}
+          <button class="btn outline secondary copy-btn" type="button" data-action="copy" aria-label="Sao chép đoạn code">Sao chép</button>
+        </figcaption>
+        <pre><code>${highlight(code, lang)}</code></pre>
+      </figure>`;
+  }
+
+  function renderCompare(block) {
+    const base = `cmp-${++uid}`;
+    const tabs = block.tabs.map((tab, i) => `
+      <button class="tab tab-${tab.kind}" type="button" role="tab" id="${base}-t${i}"
+        aria-controls="${base}-p${i}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}">${esc(tab.label)}</button>`).join('');
+    const panels = block.tabs.map((tab, i) => `
+      <div class="tab-panel" role="tabpanel" id="${base}-p${i}" aria-labelledby="${base}-t${i}"${i === 0 ? '' : ' hidden'}>
+        ${codeBlock(tab.lang, tab.code)}
+        ${tab.note ? `<p class="tab-note tab-note-${tab.kind}">${md(tab.note)}</p>` : ''}
+      </div>`).join('');
+    return `
+      <article class="card compare">
+        <header><h3 class="compare-title">⇄ ${md(block.title)}</h3></header>
+        <div class="tabs" role="tablist" aria-label="${esc(plain(block.title))}">${tabs}</div>
+        ${panels}
+      </article>`;
+  }
+
+  function renderBlock(block) {
+    switch (block.t) {
+      case 'h': return `<h2 id="sec-${++uid}">${md(block.text)}</h2>`;
+      case 'p': return `<p>${md(block.text)}</p>`;
+      case 'ul': return `<ul>${block.items.map(i => `<li>${md(i)}</li>`).join('')}</ul>`;
+      case 'ol': return `<ol>${block.items.map(i => `<li>${md(i)}</li>`).join('')}</ol>`;
+      case 'note': return `
+        <div class="note note-${block.kind}">
+          <span class="note-icon" aria-hidden="true">${block.kind === 'warn' ? '⚠️' : '💡'}</span>
+          <p>${md(block.text)}</p>
+        </div>`;
+      case 'table': return `
+        <div class="table-wrap"><table>
+          <thead><tr>${block.head.map(h => `<th>${md(h)}</th>`).join('')}</tr></thead>
+          <tbody>${block.rows.map(r => `<tr>${r.map(c => `<td>${md(c)}</td>`).join('')}</tr>`).join('')}</tbody>
+        </table></div>`;
+      case 'code': return codeBlock(block.lang, block.code, block.title);
+      case 'compare': return renderCompare(block);
+      default: return '';
+    }
+  }
+
+  function renderQuiz(lesson) {
+    const keys = ['A', 'B', 'C', 'D', 'E'];
+    return `
+      <article class="card quiz" aria-labelledby="quiz-title">
+        <header class="quiz-head">
+          <h2 id="quiz-title">🧠 Kiểm tra nhanh</h2>
+          <span class="quiz-score" id="quizScore">0/${lesson.quiz.length} câu đúng</span>
+        </header>
+        ${lesson.quiz.map((q, qi) => `
+          <div class="quiz-q" data-q="${qi}">
+            <p class="q-text"><span class="q-num">Câu ${qi + 1}.</span>${md(q.q)}</p>
+            <div class="options" role="group" aria-label="Các đáp án câu ${qi + 1}">
+              ${q.options.map((opt, oi) => `
+                <button class="option" type="button" data-action="answer" data-q="${qi}" data-o="${oi}">
+                  <span class="opt-key" aria-hidden="true">${keys[oi]}</span><span>${md(opt)}</span>
+                </button>`).join('')}
+            </div>
+            <div class="explain" role="status" hidden></div>
+          </div>`).join('')}
+        <footer class="quiz-foot">
+          <span class="quiz-result" id="quizResult">Chọn một đáp án để xem giải thích ngay.</span>
+          <button class="btn outline secondary btn-sm" type="button" data-action="quiz-reset">↺ Làm lại</button>
+        </footer>
+      </article>`;
+  }
+
+  function renderLesson(id, { focus = false } = {}) {
+    const lesson = LESSONS.find(l => l.id === id) ?? LESSONS[0];
+    currentId = lesson.id;
+    storage.set(STORE.last, lesson.id);
+    uid = 0;
+
+    const index = LESSONS.indexOf(lesson);
+    const part = PARTS.find(p => p.id === lesson.part);
+    const prev = LESSONS[index - 1];
+    const next = LESSONS[index + 1];
+    const done = progress.has(lesson.id);
+
+    els.lesson.innerHTML = `
+      <header class="lesson-head">
+        <div class="lesson-meta">
+          <span class="badge badge-${lesson.part}">${esc(part.short)}</span>
+          <span>Bài ${index + 1}/${LESSONS.length}</span>
+          <span data-tooltip="Thời gian đọc ước tính">⏱ ~${lesson.time} phút</span>
+          <span class="done-chip" id="doneChip"${done ? '' : ' hidden'}>✓ Đã hoàn thành</span>
+        </div>
+        <h1>${esc(lesson.title)}</h1>
+        <p class="lead">${md(lesson.intro)}</p>
+        <article class="card goals">
+          <header><strong>🎯 Sau bài này bạn sẽ</strong></header>
+          <ul>${lesson.goals.map(g => `<li>${md(g)}</li>`).join('')}</ul>
+        </article>
+      </header>
+      <div class="lesson-body">${lesson.blocks.map(renderBlock).join('')}</div>
+      ${renderQuiz(lesson)}
+      <footer class="lesson-foot">
+        <article class="card complete-box">
+          <p id="completeHint">${done ? 'Bạn đã hoàn thành bài này. Có thể ôn lại bất cứ lúc nào.' : 'Đọc xong và làm quiz? Đánh dấu để lưu tiến độ.'}</p>
+          <button class="btn${done ? ' valid' : ''}" type="button" data-action="toggle-complete" id="completeBtn" aria-pressed="${done}">
+            ${done ? '✓ Đã hoàn thành' : 'Đánh dấu đã hoàn thành'}
+          </button>
+        </article>
+        <nav class="pager" aria-label="Chuyển bài">
+          ${prev ? `<a class="prev" href="#${prev.id}"><small>← Bài trước</small>${esc(prev.title)}</a>` : ''}
+          ${next ? `<a class="next" href="#${next.id}"><small>Bài tiếp →</small>${esc(next.title)}</a>` : ''}
+        </nav>
+      </footer>`;
+
+    els.crumb.innerHTML = `<ol><li>${esc(part.title)}</li><li aria-current="page">${esc(lesson.title)}</li></ol>`;
+    document.title = `${lesson.title} · Học TypeScript & Node.js`;
+    renderNav();
+    updateProgress();
+    window.scrollTo({ top: 0, behavior: 'instant' }); // bài mới: nhảy ngay lên đầu, không trượt
+    if (focus) els.lesson.focus({ preventScroll: true });
+  }
+
+  /* ---------------- Hành động ---------------- */
+  function toggleComplete() {
+    const lesson = LESSONS.find(l => l.id === currentId);
+    const nowDone = !progress.has(lesson.id);
+    if (nowDone) progress.add(lesson.id); else progress.delete(lesson.id);
+    saveProgress();
+
+    const btn = $('#completeBtn');
+    btn.className = `btn${nowDone ? ' valid' : ''}`;
+    btn.textContent = nowDone ? '✓ Đã hoàn thành' : 'Đánh dấu đã hoàn thành';
+    btn.setAttribute('aria-pressed', String(nowDone));
+    $('#doneChip').hidden = !nowDone;
+    $('#completeHint').textContent = nowDone
+      ? 'Bạn đã hoàn thành bài này. Có thể ôn lại bất cứ lúc nào.'
+      : 'Đọc xong và làm quiz? Đánh dấu để lưu tiến độ.';
+
+    renderNav();
+    updateProgress();
+
+    if (!nowDone) {
+      showToast('Đã bỏ đánh dấu hoàn thành.');
+    } else if (progress.size === LESSONS.length) {
+      showToast('🎉 Chúc mừng! Bạn đã hoàn thành toàn bộ khóa học.');
+    } else {
+      const next = LESSONS.find(l => !progress.has(l.id) && LESSONS.indexOf(l) > LESSONS.indexOf(lesson))
+        ?? LESSONS.find(l => !progress.has(l.id));
+      showToast(`✓ Đã lưu tiến độ. Tiếp theo: ${next.title}`);
+    }
+  }
+
+  function answer(button) {
+    const qi = Number(button.dataset.q);
+    const oi = Number(button.dataset.o);
+    const lesson = LESSONS.find(l => l.id === currentId);
+    const question = lesson.quiz[qi];
+    const box = button.closest('.quiz-q');
+    if (box.dataset.answered) return;
+    box.dataset.answered = oi === question.answer ? 'ok' : 'no';
+
+    const options = $$('.option', box);
+    options.forEach((opt, i) => {
+      opt.disabled = true;
+      if (i === question.answer) opt.classList.add('correct');
+      else if (i === oi) opt.classList.add('wrong');
+      else opt.classList.add('dim');
+    });
+
+    const ok = oi === question.answer;
+    const explain = $('.explain', box);
+    explain.className = `explain ${ok ? 'ok' : 'no'}`;
+    explain.innerHTML = `<span class="explain-title">${ok ? '✓ Chính xác!' : '✗ Chưa đúng.'}</span>${md(question.explain)}`;
+    explain.hidden = false;
+    updateQuizScore(lesson);
+  }
+
+  function updateQuizScore(lesson) {
+    const boxes = $$('.quiz-q', els.lesson);
+    const answered = boxes.filter(b => b.dataset.answered);
+    const correct = answered.filter(b => b.dataset.answered === 'ok').length;
+    $('#quizScore').textContent = `${correct}/${lesson.quiz.length} câu đúng`;
+    const result = $('#quizResult');
+    if (answered.length < boxes.length) {
+      result.textContent = `Đã trả lời ${answered.length}/${boxes.length} câu.`;
+    } else if (correct === boxes.length) {
+      result.textContent = progress.has(lesson.id)
+        ? '🎉 Đúng hết! Bạn nắm rất chắc bài này.'
+        : '🎉 Đúng hết! Hãy đánh dấu hoàn thành bài học bên dưới.';
+    } else {
+      result.textContent = `Bạn đúng ${correct}/${boxes.length}. Đọc lại phần giải thích rồi bấm "Làm lại" nhé.`;
+    }
+  }
+
+  function resetQuiz() {
+    const lesson = LESSONS.find(l => l.id === currentId);
+    for (const box of $$('.quiz-q', els.lesson)) {
+      delete box.dataset.answered;
+      for (const opt of $$('.option', box)) {
+        opt.disabled = false;
+        opt.classList.remove('correct', 'wrong', 'dim');
+      }
+      $('.explain', box).hidden = true;
+    }
+    $('#quizScore').textContent = `0/${lesson.quiz.length} câu đúng`;
+    $('#quizResult').textContent = 'Chọn một đáp án để xem giải thích ngay.';
+    $('.option', els.lesson)?.focus();
+  }
+
+  async function copyCode(button) {
+    const text = button.closest('.code-block').querySelector('pre').textContent;
+    let ok = false;
+    try {
+      await navigator.clipboard.writeText(text);
+      ok = true;
+    } catch {
+      const area = document.createElement('textarea');
+      area.value = text;
+      area.setAttribute('readonly', '');
+      area.style.cssText = 'position:fixed;top:-1000px;opacity:0';
+      document.body.append(area);
+      area.select();
+      try { ok = document.execCommand('copy'); } catch { ok = false; }
+      area.remove();
+    }
+    button.textContent = ok ? 'Đã chép ✓' : 'Không chép được';
+    button.classList.toggle('copied', ok);
+    clearTimeout(button._timer);
+    button._timer = setTimeout(() => {
+      button.textContent = 'Sao chép';
+      button.classList.remove('copied');
+    }, 1600);
+  }
+
+  function selectTab(tab, focus = false) {
+    const list = tab.closest('[role="tablist"]');
+    const compare = tab.closest('.compare');
+    for (const t of $$('[role="tab"]', list)) {
+      const selected = t === tab;
+      t.setAttribute('aria-selected', String(selected));
+      t.tabIndex = selected ? 0 : -1;
+      compare.querySelector(`#${t.getAttribute('aria-controls')}`).hidden = !selected;
+    }
+    if (focus) tab.focus();
+  }
+
+  let toastTimer;
+  function showToast(message) {
+    els.toast.textContent = message;
+    els.toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => els.toast.classList.remove('show'), 2600);
+  }
+
+  /* ---------------- Sidebar trên điện thoại ---------------- */
+  const mobile = window.matchMedia('(max-width: 1023.98px)'); // khớp breakpoint lg của Pico
+
+  function setSidebar(open) {
+    els.sidebar.classList.toggle('open', open);
+    els.overlay.classList.toggle('show', open);
+    els.menuBtn.setAttribute('aria-expanded', String(open));
+    els.menuBtn.setAttribute('aria-label', open ? 'Đóng danh sách bài học' : 'Mở danh sách bài học');
+  }
+
+  /* ---------------- Giao diện sáng / tối ---------------- */
+  function applyTheme(theme) {
+    document.documentElement.dataset.theme = theme;
+    els.themeSwitch.checked = theme === 'dark';
+  }
+
+  /* ---------------- Sự kiện ---------------- */
+  els.lesson.addEventListener('click', event => {
+    const target = event.target.closest('[data-action], [role="tab"]');
+    if (!target) return;
+    if (target.matches('[role="tab"]')) return selectTab(target);
+    switch (target.dataset.action) {
+      case 'copy': return copyCode(target);
+      case 'answer': return answer(target);
+      case 'quiz-reset': return resetQuiz();
+      case 'toggle-complete': return toggleComplete();
+    }
+  });
+
+  els.lesson.addEventListener('keydown', event => {
+    const tab = event.target.closest('[role="tab"]');
+    if (!tab) return;
+    const tabs = $$('[role="tab"]', tab.closest('[role="tablist"]'));
+    const i = tabs.indexOf(tab);
+    const moves = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 };
+    if (!(event.key in moves)) return;
+    event.preventDefault();
+    selectTab(tabs[(moves[event.key] + tabs.length) % tabs.length], true);
+  });
+
+  els.search.addEventListener('input', applySearch);
+  els.search.addEventListener('keydown', event => {
+    if (event.key === 'Enter') {
+      const first = $$('li[data-id]', els.nav).find(li => !li.hidden);
+      if (first) location.hash = first.dataset.id;
+    } else if (event.key === 'Escape') {
+      els.search.value = '';
+      applySearch();
+    }
+  });
+
+  els.nav.addEventListener('click', event => {
+    if (event.target.closest('a') && mobile.matches) setSidebar(false);
+  });
+
+  els.menuBtn.addEventListener('click', () => setSidebar(!els.sidebar.classList.contains('open')));
+  els.overlay.addEventListener('click', () => setSidebar(false));
+  mobile.addEventListener('change', () => setSidebar(false));
+
+  document.addEventListener('keydown', event => {
+    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName ?? '');
+    if (event.key === '/' && !typing && !els.resetDialog.open) {
+      event.preventDefault();
+      if (mobile.matches) setSidebar(true);
+      els.search.focus();
+      els.search.select();
+    } else if (event.key === 'Escape' && els.sidebar.classList.contains('open')) {
+      setSidebar(false);
+      els.menuBtn.focus();
+    }
+  });
+
+  els.themeSwitch.addEventListener('change', () => {
+    const theme = els.themeSwitch.checked ? 'dark' : 'light';
+    storage.set(STORE.theme, theme);
+    applyTheme(theme);
+  });
+
+  els.reset.addEventListener('click', () => {
+    if (!progress.size) return showToast('Bạn chưa hoàn thành bài nào.');
+    $('#resetCount').textContent = String(progress.size);
+    els.resetDialog.showModal();
+    $('[data-close].btn', els.resetDialog).focus(); // nút "Hủy" là lựa chọn an toàn mặc định
+  });
+
+  els.resetDialog.addEventListener('click', event => {
+    // Bấm nút đóng/Hủy, hoặc bấm ra vùng nền mờ bên ngoài thẻ
+    if (event.target === els.resetDialog || event.target.closest('[data-close]')) els.resetDialog.close();
+  });
+
+  $('#resetConfirm').addEventListener('click', () => {
+    els.resetDialog.close();
+    progress.clear();
+    saveProgress();
+    renderLesson(currentId);
+    showToast('Đã đặt lại tiến độ.');
+  });
+
+  // Ghi nhớ phần nào trong sidebar đang được thu gọn (sự kiện toggle không nổi bọt nên bắt ở pha capture)
+  els.nav.addEventListener('toggle', event => {
+    const part = event.target;
+    if (!part.matches?.('.nav-part') || els.search.value.trim()) return;
+    if (part.open) collapsed.delete(part.dataset.part); else collapsed.add(part.dataset.part);
+    storage.set(STORE.collapsed, [...collapsed]);
+  }, true);
+
+  $('#searchKbd').addEventListener('click', () => els.search.focus());
+
+  window.addEventListener('hashchange', () => {
+    const id = location.hash.slice(1);
+    if (LESSONS.some(l => l.id === id)) renderLesson(id, { focus: true });
+  });
+
+  /* ---------------- Khởi động ---------------- */
+  applyTheme(storage.get(STORE.theme, 'dark') === 'light' ? 'light' : 'dark');
+  const fromHash = location.hash.slice(1);
+  const startId = LESSONS.some(l => l.id === fromHash) ? fromHash : storage.get(STORE.last, LESSONS[0].id);
+  renderLesson(startId);
+  if (location.hash.slice(1) !== currentId) history.replaceState(null, '', `#${currentId}`);
+})();
+</script>
+</body>
+</html>
